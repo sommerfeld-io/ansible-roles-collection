@@ -73,13 +73,27 @@
         state: absent
       tags: [molecule-idempotence-notest]
 
-    - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Add repository to pacman.conf
-      ansible.builtin.blockinfile:
+    # This repo used to be added with blockinfile. Omarchy migration 1791403252 moves the
+    # [omarchy] section to the top together with every comment line that follows it, so
+    # the BEGIN marker landed above [core]/[extra]/[multilib] and the next blockinfile run
+    # replaced those three sections with [sublime-text]. Remove only the marker lines:
+    # removing the block would also delete whatever sits between the markers, which on an
+    # affected host are the Arch repositories.
+    - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Remove legacy blockinfile markers from pacman.conf
+      ansible.builtin.lineinfile:
         path: /etc/pacman.conf
-        block: |
-          [sublime-text]
-          Server = https://download.sublimetext.com/arch/stable/x86_64
-        marker: "# {mark} ANSIBLE MANAGED BLOCK - Sublime Text"
+        regexp: '^# (BEGIN|END) ANSIBLE MANAGED BLOCK - Sublime Text$'
+        state: absent
+
+    # ini_file only touches its own section, so tools that reorder pacman.conf sections
+    # cannot make this task overwrite other repositories.
+    - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Add repository to pacman.conf
+      community.general.ini_file:
+        path: /etc/pacman.conf
+        section: sublime-text
+        option: Server
+        value: https://download.sublimetext.com/arch/stable/x86_64
+        mode: '0644'
 
     - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Install
       community.general.pacman:
