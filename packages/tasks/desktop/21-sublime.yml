@@ -79,6 +79,19 @@
     # replaced those three sections with [sublime-text]. Remove only the marker lines:
     # removing the block would also delete whatever sits between the markers, which on an
     # affected host are the Arch repositories.
+    #
+    # First drop a legacy block that still holds only the Sublime repo. Without this, a
+    # host where an old role version appended the block next to an ini_file-managed
+    # [sublime-text] section keeps two such sections once the markers are gone, and pacman
+    # fails with "could not register 'sublime-text' database (database already registered)".
+    # The pattern matches only the exact original block, so a block with other repos
+    # pulled inside is left to the marker-only cleanup below.
+    - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Remove legacy blockinfile block from pacman.conf
+      ansible.builtin.replace:
+        path: /etc/pacman.conf
+        regexp: '^# BEGIN ANSIBLE MANAGED BLOCK - Sublime Text\n\[sublime-text\]\nServer = https://download\.sublimetext\.com/arch/stable/x86_64\n# END ANSIBLE MANAGED BLOCK - Sublime Text\n?'
+        replace: ''
+
     - name: Packages Desktop  ----  Arch  ----  Sublime  ----  Remove legacy blockinfile markers from pacman.conf
       ansible.builtin.lineinfile:
         path: /etc/pacman.conf
