@@ -29,6 +29,24 @@
         fail_msg: "{{ gcx_install_dir }} is not on PATH of {{ default_user }}: {{ gcx_login_path.stdout }}"
         quiet: true
 
+    ## Loads the completion the same way bash-completion does on first <TAB>.
+    ## _comp_load is bash-completion >= 2.12, __load_completion is older releases.
+    - name: Gcx  ----  Verify  ----  Load bash completion for {{ default_user }}
+      ansible.builtin.command:
+        argv:
+          - bash
+          - -c
+          - |
+            source /usr/share/bash-completion/bash_completion
+            if declare -F _comp_load >/dev/null; then _comp_load gcx; else __load_completion gcx; fi
+            complete -p gcx
+      register: gcx_completion_check
+      changed_when: false
+      failed_when: gcx_completion_check.rc != 0 or '__start_gcx' not in gcx_completion_check.stdout
+      become: true
+      become_user: "{{ default_user }}"
+      when: gcx_manage_completion | bool
+
     - name: Gcx  ----  Verify  ----  Print version
       ansible.builtin.debug:
         msg: "{{ gcx_version_output.stdout }}"

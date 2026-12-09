@@ -115,3 +115,12 @@
           - 'export PATH="/home/{{ default_user }}/.local/bin:$PATH" # managed by ansible: gcx'
           - /home/{{ default_user }}/.bashrc
       changed_when: false
+
+    - name: Gcx  ----  Check bash completion scripts were installed
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: gcx_completion
+      failed_when: not gcx_completion.stat.exists
+      loop:
+        - /usr/share/bash-completion/completions/gcx
+        - /home/{{ default_user }}/.local/share/bash-completion/completions/gcx

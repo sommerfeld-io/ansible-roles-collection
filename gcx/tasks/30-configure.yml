@@ -17,3 +17,43 @@
   when:
     - gcx_install_scope == "user"
     - gcx_manage_path | bool
+
+- name: Gcx  ----  Configure  ----  Bash completion
+  when: gcx_manage_completion | bool
+  block:
+
+    - name: Gcx  ----  Configure  ----  Install bash-completion package
+      ansible.builtin.package:
+        name: bash-completion
+        state: present
+      become: true
+
+    - name: Gcx  ----  Configure  ----  Ensure completion directory exists
+      ansible.builtin.file:
+        path: "{{ gcx_completion_dir }}"
+        state: directory
+        owner: "{{ gcx_owner }}"
+        group: "{{ gcx_owner }}"
+        mode: u=rwx,g=rx,o=rx
+      become: true
+      become_user: "{{ gcx_owner }}"
+
+    ## Skipped in check mode when the binary is missing or about to be replaced,
+    ## because there is no (current) binary to generate the script from.
+    - name: Gcx  ----  Configure  ----  Generate bash completion script
+      ansible.builtin.command: "{{ gcx_install_dir }}/gcx completion bash"
+      register: gcx_completion_script
+      changed_when: false
+      check_mode: false
+      when: not ansible_check_mode or gcx_installed_version == gcx_target_version
+
+    - name: Gcx  ----  Configure  ----  Install bash completion script
+      ansible.builtin.copy:
+        content: "{{ gcx_completion_script.stdout }}\n"
+        dest: "{{ gcx_completion_dir }}/gcx"
+        owner: "{{ gcx_owner }}"
+        group: "{{ gcx_owner }}"
+        mode: u=rw,g=r,o=r
+      become: true
+      become_user: "{{ gcx_owner }}"
+      when: gcx_completion_script is not skipped

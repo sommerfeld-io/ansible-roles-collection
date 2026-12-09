@@ -2,7 +2,7 @@
 
 Install [`gcx`](https://github.com/grafana/gcx), the Grafana Cloud CLI, on Ubuntu/Debian and Arch Linux (`x86_64` and `aarch64`). The role fails with a clear message on any other OS family or CPU architecture.
 
-The role installs the binary only. `gcx login`, tokens and other credentials are out of scope.
+The role installs the binary and its bash completion. `gcx login`, tokens and other credentials are out of scope.
 
 ## Install Method
 
@@ -19,7 +19,8 @@ The checksum file comes from the same release as the archive. It protects agains
 - The installed version is read from `gcx --version` and compared to the target version. The role downloads and replaces the binary only when the versions differ, so a second run reports no changes, and both upgrades and downgrades work.
 - `gcx_version: latest` resolves the newest release from the redirect of `https://github.com/grafana/gcx/releases/latest`, which is not subject to the GitHub API rate limit. A run after a new upstream release therefore reports `changed` and upgrades `gcx`.
 - In check mode, the role reports `changed` if it would install or replace the binary, and skips download and verification.
-- After installation, the role runs `gcx --version`, asserts the version, and asserts that the install directory is on the `PATH` of a login shell for `default_user`.
+- With `gcx_manage_completion: true`, the role installs the `bash-completion` package and writes the output of `gcx completion bash` to `gcx_completion_dir`. bash-completion loads it on the first <kbd>TAB</kbd> after `gcx`, so no `.bashrc` change is needed. The script is regenerated on every run and only reports `changed` when its content changes, e.g. after an upgrade. Uninstalling removes the script but keeps the `bash-completion` package.
+- After installation, the role runs `gcx --version`, asserts the version, and asserts that the install directory is on the `PATH` of a login shell for `default_user`. It also loads the bash completion as `default_user` and asserts that it is registered for `gcx`.
 
 ## Expected Variables
 
@@ -33,15 +34,17 @@ The following variables are expected to be set globally or passed to the role:
 
 The following variables are optional and have default values:
 
-| Variable                     | Description                                                                      | Default                                              |
-|------------------------------|----------------------------------------------------------------------------------|------------------------------------------------------|
-| `{{ gcx_version }}`          | Version without `v` prefix (e.g. `1.10.0`), or `latest`                          | `latest`                                             |
-| `{{ gcx_install_scope }}`    | `system` (owned by root) or `user` (owned by `default_user`)                     | `system`                                             |
-| `{{ gcx_install_dir }}`      | Directory for the `gcx` binary                                                   | `/usr/local/bin` (`system`), `~/.local/bin` (`user`) |
-| `{{ gcx_manage_path }}`      | `user` scope only: prepend `gcx_install_dir` to `PATH` at the top of `~/.bashrc` | `true`                                               |
-| `{{ gcx_state }}`            | `present` installs, `absent` removes the binary and the `PATH` line              | `present`                                            |
-| `{{ gcx_arch_map }}`         | Maps `ansible_facts['architecture']` to the release asset architecture           | `{x86_64: amd64, aarch64: arm64}`                    |
-| `{{ gcx_release_base_url }}` | Base URL of the GitHub releases                                                  | `https://github.com/grafana/gcx/releases`            |
+| Variable                      | Description                                                                                | Default                                                                                                    |
+|-------------------------------|--------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| `{{ gcx_version }}`           | Version without `v` prefix (e.g. `1.10.0`), or `latest`                                    | `latest`                                                                                                   |
+| `{{ gcx_install_scope }}`     | `system` (owned by root) or `user` (owned by `default_user`)                               | `system`                                                                                                   |
+| `{{ gcx_install_dir }}`       | Directory for the `gcx` binary                                                             | `/usr/local/bin` (`system`), `~/.local/bin` (`user`)                                                       |
+| `{{ gcx_manage_path }}`       | `user` scope only: prepend `gcx_install_dir` to `PATH` at the top of `~/.bashrc`           | `true`                                                                                                     |
+| `{{ gcx_manage_completion }}` | Install `bash-completion` and the gcx bash completion script                               | `true`                                                                                                     |
+| `{{ gcx_completion_dir }}`    | Directory for the completion script                                                        | `/usr/share/bash-completion/completions` (`system`), `~/.local/share/bash-completion/completions` (`user`) |
+| `{{ gcx_state }}`             | `present` installs, `absent` removes the binary, the completion script and the `PATH` line | `present`                                                                                                  |
+| `{{ gcx_arch_map }}`          | Maps `ansible_facts['architecture']` to the release asset architecture                     | `{x86_64: amd64, aarch64: arm64}`                                                                          |
+| `{{ gcx_release_base_url }}`  | Base URL of the GitHub releases                                                            | `https://github.com/grafana/gcx/releases`                                                                  |
 
 ## Example Playbook
 

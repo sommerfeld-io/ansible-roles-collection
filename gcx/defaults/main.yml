@@ -14,7 +14,17 @@ gcx_install_dir: "{{ '/usr/local/bin' if gcx_install_scope == 'system' else '/ho
 ## User scope only: prepend gcx_install_dir to PATH in ~/.bashrc of default_user.
 gcx_manage_path: true
 
-## "present" installs gcx, "absent" removes the binary (and the PATH line in user scope).
+## Install the bash-completion package and a gcx bash completion script, generated
+## by "gcx completion bash". The script is lazy-loaded by bash-completion on first <TAB>.
+gcx_manage_completion: true
+
+## Directory for the completion script. Derived from gcx_install_scope by default:
+## the system-wide bash-completion directory, or the per-user directory of default_user.
+gcx_completion_dir: >-
+  {{ '/usr/share/bash-completion/completions' if gcx_install_scope == 'system'
+     else '/home/' ~ default_user ~ '/.local/share/bash-completion/completions' }}
+
+## "present" installs gcx, "absent" removes the binary, the completion script (and the PATH line in user scope).
 gcx_state: present
 
 ## Maps ansible_facts['architecture'] to the architecture name used in release assets.

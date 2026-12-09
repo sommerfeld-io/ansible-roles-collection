@@ -5,6 +5,13 @@
     state: absent
   become: true
 
+## The bash-completion package is kept, other tools may rely on it.
+- name: Gcx  ----  Uninstall  ----  Remove bash completion script
+  ansible.builtin.file:
+    path: "{{ gcx_completion_dir }}/gcx"
+    state: absent
+  become: true
+
 - name: Gcx  ----  Uninstall  ----  Remove PATH line from .bashrc
   ansible.builtin.lineinfile:
     path: "/home/{{ default_user }}/.bashrc"
