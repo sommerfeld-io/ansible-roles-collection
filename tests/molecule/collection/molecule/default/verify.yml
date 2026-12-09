@@ -98,3 +98,20 @@
     - name: Docker  ----  Assert docker-scout plugin exists
       ansible.builtin.assert:
         that: docker_scout.stat.exists
+
+    - name: Gcx  ----  Check gcx was installed system-wide
+      ansible.builtin.command: /usr/local/bin/gcx --version
+      changed_when: false
+
+    - name: Gcx  ----  Check gcx was installed for the user
+      ansible.builtin.command: /home/{{ default_user }}/.local/bin/gcx --version
+      changed_when: false
+
+    - name: Gcx  ----  Check user install directory is on PATH in .bashrc
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -qxF
+          - 'export PATH="/home/{{ default_user }}/.local/bin:$PATH" # managed by ansible: gcx'
+          - /home/{{ default_user }}/.bashrc
+      changed_when: false

@@ -88,6 +88,9 @@
     - name: Run Roles  ----  Non-Root  ----  Apply helm
       ansible.builtin.include_role:
         name: ../../helm
+    - name: Run Roles  ----  Root  ----  Apply gcx (system scope)
+      ansible.builtin.include_role:
+        name: ../../gcx
 
 - name: Run roles against the System under Test (non-root)
   hosts: all
@@ -107,6 +110,11 @@
       ansible.builtin.include_role:
         name: ../../docker
         tasks_from: scout
+    - name: Run Roles  ----  Non-Root  ----  Apply gcx (user scope)
+      ansible.builtin.include_role:
+        name: ../../gcx
+      vars:
+        gcx_install_scope: user
     # - name: Run Roles  ----  Non-Root  ----  Apply vscode (plugins)
     #   ansible.builtin.include_role:
     #     name: ../../vscode

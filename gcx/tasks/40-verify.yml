@@ -1,0 +1,34 @@
+---
+- name: Gcx  ----  Verify
+  when: not ansible_check_mode
+  block:
+
+    - name: Gcx  ----  Verify  ----  Run gcx --version
+      ansible.builtin.command: "{{ gcx_install_dir }}/gcx --version"
+      register: gcx_version_output
+      changed_when: false
+
+    - name: Gcx  ----  Verify  ----  Assert installed version matches target version
+      ansible.builtin.assert:
+        that:
+          - (gcx_version_output.stdout | regex_search('version v?(\\S+)', '\\1') | default([''], true) | first) == gcx_target_version
+        fail_msg: "Expected gcx {{ gcx_target_version }}, got: {{ gcx_version_output.stdout }}"
+        quiet: true
+
+    - name: Gcx  ----  Verify  ----  Read PATH of a login shell for {{ default_user }}
+      ansible.builtin.command: bash -lc 'echo "$PATH"'
+      register: gcx_login_path
+      changed_when: false
+      become: true
+      become_user: "{{ default_user }}"
+
+    - name: Gcx  ----  Verify  ----  Assert install directory is on PATH
+      ansible.builtin.assert:
+        that:
+          - gcx_install_dir in gcx_login_path.stdout.split(':')
+        fail_msg: "{{ gcx_install_dir }} is not on PATH of {{ default_user }}: {{ gcx_login_path.stdout }}"
+        quiet: true
+
+    - name: Gcx  ----  Verify  ----  Print version
+      ansible.builtin.debug:
+        msg: "{{ gcx_version_output.stdout }}"

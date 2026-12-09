@@ -1,0 +1,25 @@
+---
+## Version to install, without the "v" prefix (e.g. "1.10.0"). "latest" resolves the
+## newest GitHub release on every run. Set a fixed version to pin, upgrade or downgrade.
+## Releases: https://github.com/grafana/gcx/releases
+gcx_version: latest
+
+## "system" installs to /usr/local/bin (owned by root), "user" installs to ~/.local/bin
+## of default_user (owned by default_user).
+gcx_install_scope: system
+
+## Directory to place the gcx binary into. Derived from gcx_install_scope by default.
+gcx_install_dir: "{{ '/usr/local/bin' if gcx_install_scope == 'system' else '/home/' ~ default_user ~ '/.local/bin' }}"
+
+## User scope only: prepend gcx_install_dir to PATH in ~/.bashrc of default_user.
+gcx_manage_path: true
+
+## "present" installs gcx, "absent" removes the binary (and the PATH line in user scope).
+gcx_state: present
+
+## Maps ansible_facts['architecture'] to the architecture name used in release assets.
+gcx_arch_map:
+  x86_64: amd64
+  aarch64: arm64
+
+gcx_release_base_url: https://github.com/grafana/gcx/releases

@@ -1,0 +1,19 @@
+---
+- name: Gcx  ----  Validate
+  ansible.builtin.import_tasks: 10-validate.yml
+
+- name: Gcx  ----  Install
+  ansible.builtin.import_tasks: 20-install.yml
+  when: gcx_state == "present"
+
+- name: Gcx  ----  Configure
+  ansible.builtin.import_tasks: 30-configure.yml
+  when: gcx_state == "present"
+
+- name: Gcx  ----  Verify
+  ansible.builtin.import_tasks: 40-verify.yml
+  when: gcx_state == "present"
+
+- name: Gcx  ----  Uninstall
+  ansible.builtin.import_tasks: 90-uninstall.yml
+  when: gcx_state == "absent"

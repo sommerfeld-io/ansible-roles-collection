@@ -1,0 +1,15 @@
+---
+- name: Gcx  ----  Uninstall  ----  Remove binary
+  ansible.builtin.file:
+    path: "{{ gcx_install_dir }}/gcx"
+    state: absent
+  become: true
+
+- name: Gcx  ----  Uninstall  ----  Remove PATH line from .bashrc
+  ansible.builtin.lineinfile:
+    path: "/home/{{ default_user }}/.bashrc"
+    regexp: '^export PATH=.*# managed by ansible: gcx$'
+    state: absent
+  become: true
+  become_user: "{{ default_user }}"
+  when: gcx_install_scope == "user"

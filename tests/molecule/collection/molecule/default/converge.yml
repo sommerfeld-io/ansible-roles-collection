@@ -54,6 +54,9 @@
     - name: Run Roles  ----  Root  ----  Apply helm
       ansible.builtin.include_role:
         name: helm
+    - name: Run Roles  ----  Root  ----  Apply gcx (system scope)
+      ansible.builtin.include_role:
+        name: gcx
 
 - name: Converge  ----  Run roles (non-root)
   hosts: all
@@ -85,3 +88,8 @@
       ansible.builtin.include_role:
         name: docker
         tasks_from: scout
+    - name: Run Roles  ----  Non-Root  ----  Apply gcx (user scope)
+      ansible.builtin.include_role:
+        name: gcx
+      vars:
+        gcx_install_scope: user

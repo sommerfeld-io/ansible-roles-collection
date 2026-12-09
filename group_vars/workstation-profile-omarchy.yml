@@ -24,6 +24,7 @@ workstation_profile_omarchy_include_roles:
   - conky
   - kubectl
   - helm
+  - gcx
   - node
   - vscode
   - atuin

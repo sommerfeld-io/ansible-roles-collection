@@ -1,0 +1,19 @@
+---
+## Inserted at the top of ~/.bashrc so it also runs before the "not interactive, return"
+## guard of the Ubuntu default .bashrc. Login shells source ~/.bashrc on Ubuntu
+## (~/.profile) and Arch (~/.bash_profile).
+- name: Gcx  ----  Configure  ----  Add install directory to PATH in .bashrc
+  ansible.builtin.lineinfile:
+    path: "/home/{{ default_user }}/.bashrc"
+    regexp: '^export PATH=.*# managed by ansible: gcx$'
+    line: 'export PATH="{{ gcx_install_dir }}:$PATH" # managed by ansible: gcx'
+    insertbefore: BOF
+    create: true
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: u=rw,g=r,o=
+  become: true
+  become_user: "{{ default_user }}"
+  when:
+    - gcx_install_scope == "user"
+    - gcx_manage_path | bool

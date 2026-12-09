@@ -1,0 +1,98 @@
+---
+## Resolve "latest" through the redirect of the GitHub web UI instead of the REST API,
+## which is rate limited to 60 unauthenticated requests per hour.
+- name: Gcx  ----  Install  ----  Resolve latest release
+  ansible.builtin.uri:
+    url: "{{ gcx_release_base_url }}/latest"
+    method: HEAD
+    follow_redirects: none
+    status_code: [301, 302]
+  register: gcx_latest_release
+  check_mode: false
+  when: gcx_version == "latest"
+
+- name: Gcx  ----  Install  ----  Set target version and asset names
+  ansible.builtin.set_fact:
+    gcx_target_version: >-
+      {{ (gcx_latest_release.location | basename if gcx_version == 'latest' else gcx_version)
+         | regex_replace('^v', '') }}
+    gcx_asset_arch: "{{ gcx_arch_map[ansible_facts['architecture']] }}"
+    gcx_owner: "{{ 'root' if gcx_install_scope == 'system' else default_user }}"
+
+- name: Gcx  ----  Install  ----  Read installed version
+  ansible.builtin.command: "{{ gcx_install_dir }}/gcx --version"
+  register: gcx_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Gcx  ----  Install  ----  Parse installed version
+  ansible.builtin.set_fact:
+    gcx_installed_version: >-
+      {{ (gcx_installed.stdout | default('') | regex_search('version v?(\S+)', '\1') | default([], true) | first | default(''))
+         if gcx_installed.rc == 0 else '' }}
+
+- name: Gcx  ----  Install  ----  Ensure install directory exists
+  ansible.builtin.file:
+    path: "{{ gcx_install_dir }}"
+    state: directory
+    owner: "{{ gcx_owner }}"
+    group: "{{ gcx_owner }}"
+    mode: u=rwx,g=rx,o=rx
+  become: true
+  become_user: "{{ gcx_owner }}"
+  when: gcx_install_scope == "user"
+
+- name: Gcx  ----  Install  ----  Report pending change (check mode)
+  ansible.builtin.debug:
+    msg: "Would install gcx {{ gcx_target_version }} to {{ gcx_install_dir }} (installed: {{ gcx_installed_version | default('none', true) }})"
+  changed_when: true
+  when:
+    - ansible_check_mode
+    - gcx_installed_version != gcx_target_version
+
+- name: Gcx  ----  Install  ----  Download, verify and install release archive
+  when:
+    - not ansible_check_mode
+    - gcx_installed_version != gcx_target_version
+  become: true
+  become_user: "{{ gcx_owner }}"
+  block:
+
+    - name: Gcx  ----  Install  ----  Create temporary directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: gcx-
+      register: gcx_tmp
+
+    - name: Gcx  ----  Install  ----  Download archive and verify sha256 against checksums.txt
+      ansible.builtin.get_url:
+        url: "{{ gcx_release_base_url }}/download/v{{ gcx_target_version }}/gcx_{{ gcx_target_version }}_linux_{{ gcx_asset_arch }}.tar.gz"
+        checksum: "sha256:{{ gcx_release_base_url }}/download/v{{ gcx_target_version }}/gcx_{{ gcx_target_version }}_checksums.txt"
+        dest: "{{ gcx_tmp.path }}/gcx.tar.gz"
+        mode: u=rw,g=,o=
+
+    - name: Gcx  ----  Install  ----  Extract binary
+      ansible.builtin.unarchive:
+        src: "{{ gcx_tmp.path }}/gcx.tar.gz"
+        dest: "{{ gcx_tmp.path }}"
+        include:
+          - gcx
+        remote_src: true
+
+    - name: Gcx  ----  Install  ----  Install binary to {{ gcx_install_dir }}
+      ansible.builtin.copy:
+        src: "{{ gcx_tmp.path }}/gcx"
+        dest: "{{ gcx_install_dir }}/gcx"
+        owner: "{{ gcx_owner }}"
+        group: "{{ gcx_owner }}"
+        mode: u=rwx,g=rx,o=rx
+        remote_src: true
+
+  always:
+
+    - name: Gcx  ----  Install  ----  Remove temporary directory
+      ansible.builtin.file:
+        path: "{{ gcx_tmp.path }}"
+        state: absent
+      when: gcx_tmp.path is defined

@@ -1,0 +1,14 @@
+---
+- name: Gcx  ----  Validate  ----  Assert supported operating system, architecture and settings
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] in ['Debian', 'Archlinux']
+      - ansible_facts['architecture'] in gcx_arch_map
+      - gcx_install_scope in ['system', 'user']
+      - gcx_state in ['present', 'absent']
+    fail_msg: >-
+      gcx role supports Ubuntu/Debian and Arch Linux on {{ gcx_arch_map.keys() | list | join('/') }}
+      with gcx_install_scope in [system, user] and gcx_state in [present, absent].
+      Got os_family={{ ansible_facts['os_family'] }}, architecture={{ ansible_facts['architecture'] }},
+      gcx_install_scope={{ gcx_install_scope }}, gcx_state={{ gcx_state }}.
+    quiet: true
