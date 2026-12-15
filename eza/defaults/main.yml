@@ -1,0 +1,4 @@
+---
+eza_alias_name: eza
+eza_alias_options: "-aa -l --classify=always -g -H --binary --group-directories-first --git-repos-no-status --color=auto"
+eza_alias_users: ["{{ ansible_user_id }}"]

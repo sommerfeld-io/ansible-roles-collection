@@ -1,0 +1,28 @@
+---
+- name: Eza  ----  Configure  ----  Look up user accounts
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Eza  ----  Configure  ----  Validate user accounts
+  ansible.builtin.assert:
+    that:
+      - item in ansible_facts.getent_passwd
+    fail_msg: "Eza user {{ item }} does not exist."
+  loop: "{{ eza_alias_users }}"
+
+- name: Eza  ----  Configure  ----  Add bash alias
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_facts.getent_passwd[item][4] }}/.bashrc"
+    create: true
+    owner: "{{ item }}"
+    group: "{{ ansible_facts.getent_passwd[item][2] }}"
+    mode: '0600'
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - eza"
+    insertafter: EOF
+    block: |
+      if command -v eza >/dev/null 2>&1; then
+        export EZA_COLORS="ex=1;32"
+        alias {{ eza_alias_name }}={{ ('eza ' ~ eza_alias_options) | quote }}
+      fi
+  become: "{{ item != ansible_facts['user_id'] }}"
+  loop: "{{ eza_alias_users }}"
