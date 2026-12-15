@@ -1,4 +1,11 @@
 ---
+- name: Eza  ----  Configure  ----  Remove traditional ll alias
+  ansible.builtin.lineinfile:
+    path: "/home/{{ default_user }}/.bashrc"
+    line: 'alias ll="ls -alFh --color=auto"'
+    state: absent
+  become: true
+
 - name: Eza  ----  Configure  ----  Add bash alias
   ansible.builtin.blockinfile:
     path: "/home/{{ default_user }}/.bashrc"
@@ -15,5 +22,6 @@
         EZA_COLORS+="sn=90:sb=90:uu=37:uR=37:un=37:gu=37:gR=37:gn=37:lc=37:lm=37:da=90:xx=37:"
         EZA_COLORS+="hd=90:Gm=38;5;208:Go=38;5;208:Gc=38;5;208:Gd=38;5;208"
         alias {{ eza_alias_name }}={{ ('LS_COLORS= eza ' ~ eza_alias_options) | quote }}
+        alias ll={{ ('LS_COLORS= eza ' ~ eza_alias_options) | quote }}
       fi
   become: true

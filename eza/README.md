@@ -1,8 +1,8 @@
 # Role: eza
 
-Install [eza](https://github.com/eza-community/eza) and configure a Bash alias named `eza`.
-The existing `ll` alias remains unchanged. The role needs privilege escalation for package
-installation and for configuring `default_user`.
+Install [eza](https://github.com/eza-community/eza), configure a Bash alias named `eza`, and
+replace the traditional `ll` alias with the same eza command. The role needs privilege
+escalation for package installation and for configuring `default_user`.
 
 ## Install Method
 
@@ -14,14 +14,15 @@ Ubuntu 22.04 is not a test target and is not supported by this role.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `eza_alias_name` | Bash alias name (`ll` is reserved) | `eza` |
+| `eza_alias_name` | Additional Bash alias name for eza | `eza` |
 | `eza_alias_options` | Options supplied to eza by the alias | `-aa -l --header --classify=always -g --binary --total-size --group-directories-first --git-repos-no-status --color=auto` |
 
-The role appends a marked block to `/home/{{ default_user }}/.bashrc`, creating it with mode
-`0600` if necessary. It does not modify `.bash_aliases` or remove existing definitions.
+The aliases are added in a marked block in `/home/{{ default_user }}/.bashrc`, creating it
+with mode `0600` if necessary. The role removes the traditional `ll` alias line from that file
+so that `ll` uses eza when installed. It does not modify `.bash_aliases`.
 The alias displays white metadata, blue directories, grey column headers, sizes and
 modification dates, orange Git branches, and green executables without text decorations. It ignores `LS_COLORS` for eza so that inherited
-styles cannot add underlines; the shell's `LS_COLORS` and the `ll` alias are unchanged.
+styles cannot add underlines; the shell's `LS_COLORS` is unchanged.
 The alias includes `.` and `..`, shows long format with owner and group,
 human-readable binary sizes, type suffixes, directories first, and Git repository branches.
 Long branch names may be truncated by eza. `--git-repos-no-status` shows branches without

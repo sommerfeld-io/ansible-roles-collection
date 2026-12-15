@@ -1,3 +1,6 @@
 ---
 - name: Duf  ----  Install
   ansible.builtin.import_tasks: 10-install.yml
+
+- name: Duf  ----  Configure
+  ansible.builtin.import_tasks: 20-configure.yml

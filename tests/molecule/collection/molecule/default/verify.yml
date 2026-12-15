@@ -9,10 +9,6 @@
       ansible.builtin.command: grep -q '^UMASK 027' /etc/login.defs
       changed_when: false
 
-    - name: Bash  ----  Check ll alias was added to .bashrc
-      ansible.builtin.command: grep -q 'alias ll="ls -alFh --color=auto"' /home/{{ default_user }}/.bashrc
-      changed_when: false
-
     - name: Eza  ----  Check installed version
       ansible.builtin.command: eza --version
       register: eza_version_output
@@ -93,7 +89,7 @@
         argv:
           - bash
           - -ic
-          - "alias eza; alias ll; eza --color=never /tmp/eza-role-verify"
+          - "alias eza; alias ll; ll --color=never /tmp/eza-role-verify"
       become: true
       become_user: "{{ default_user }}"
       environment:
@@ -118,9 +114,10 @@
           - "'+git' in eza_version_output.stdout"
           - "'# BEGIN ANSIBLE MANAGED BLOCK - eza' in (eza_bashrc.content | b64decode)"
           - "'alias eza=' in eza_listing.stdout"
+          - "'alias ll=' in eza_listing.stdout"
+          - "'alias ll=\"ls -alFh --color=auto\"' not in (eza_bashrc.content | b64decode)"
           - "'--git-repos-no-status' in eza_listing.stdout"
           - "'--header' in eza_listing.stdout"
-          - "\"alias ll='ls -alFh --color=auto'\" in eza_listing.stdout"
           - "'eza-test' in eza_listing.stdout"
           - "'./' in eza_listing.stdout"
           - "'../' in eza_listing.stdout"
@@ -135,6 +132,24 @@
           - "'\u001b[90mmain\u001b[0m' in eza_color.stdout"
           - "'\u001b[32mexecutable\u001b[0m' in eza_color.stdout"
           - "eza_color.stdout is not search('\u001b\\[([0-9]+;)*4(;[0-9]+)*m')"
+
+    - name: Duf  ----  Check installed version
+      ansible.builtin.command: duf --version
+      changed_when: false
+
+    - name: Duf  ----  Check df alias
+      ansible.builtin.command: bash -ic "alias df"
+      become: true
+      become_user: "{{ default_user }}"
+      environment:
+        HOME: "/home/{{ default_user }}"
+      register: duf_alias
+      changed_when: false
+
+    - name: Duf  ----  Assert df alias
+      ansible.builtin.assert:
+        that:
+          - "duf_alias.stdout == \"alias df='duf'\""
 
     - name: Bash  ----  Check SSH keypair was generated
       ansible.builtin.stat:
