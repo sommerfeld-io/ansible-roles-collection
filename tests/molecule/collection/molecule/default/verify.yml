@@ -47,11 +47,17 @@
         argv: [truncate, -s, 2M, /tmp/eza-role-verify/large]
         creates: /tmp/eza-role-verify/large
 
-    - name: Eza  ----  Prepare symlink
+    - name: Eza  ----  Prepare symlinks
       ansible.builtin.file:
-        src: file
-        dest: /tmp/eza-role-verify/link
+        src: "{{ item.src }}"
+        dest: "/tmp/eza-role-verify/{{ item.dest }}"
         state: link
+        force: true
+        follow: false
+      loop:
+        - {src: file, dest: link}
+        - {src: /etc/hostname, dest: abslink}
+        - {src: missing, dest: broken}
 
     - name: Eza  ----  Initialize test repository
       ansible.builtin.command:
@@ -126,13 +132,16 @@
           - "eza_listing.stdout.find('plain/') < eza_listing.stdout.find('executable*')"
           - "eza_listing.stdout.find('repo/') < eza_listing.stdout.find('executable*')"
           - "'2.0Mi' in eza_listing.stdout"
-          - "'\u001b[90mPermissions\u001b[0m' in eza_color.stdout"
+          - "'\u001b[38;5;246mPermissions\u001b[0m' in eza_color.stdout"
           - "'\u001b[1;34md\u001b[0m' in eza_color.stdout"
           - "'\u001b[1;34mplain\u001b[0m' in eza_color.stdout"
           - "'\u001b[37m' in eza_color.stdout"
-          - "'\u001b[90meza-test\u001b[0m' in eza_color.stdout"
-          - "'\u001b[90mmain\u001b[0m' in eza_color.stdout"
+          - "'\u001b[38;5;208meza-test\u001b[0m' in eza_color.stdout"
+          - "'\u001b[38;5;208mmain\u001b[0m' in eza_color.stdout"
           - "'\u001b[32mexecutable\u001b[0m' in eza_color.stdout"
+          - "'\u001b[38;5;246m->\u001b[0m' in eza_color.stdout"
+          - "'\u001b[38;5;246m/etc/' in eza_color.stdout"
+          - "'\u001b[38;5;246mmissing\u001b[0m' in eza_color.stdout"
           - "eza_color.stdout is not search('\u001b\\[([0-9]+;)*4(;[0-9]+)*m')"
 
     - name: Duf  ----  Check installed version
