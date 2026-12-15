@@ -15,18 +15,18 @@ Ubuntu 22.04 is not a test target and is not supported by this role.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `eza_alias_name` | Additional Bash alias name for eza | `eza` |
-| `eza_alias_options` | Options supplied to eza by the alias | `-aa -l --header --classify=always -g --binary --total-size --group-directories-first --git-repos-no-status --color=auto` |
+| `eza_alias_options` | Options supplied to eza by the alias | `-aa -l --header --classify=always -g --binary --total-size --git-repos-no-status --color=auto` |
 
 The aliases are added in a marked block in `/home/{{ default_user }}/.bashrc`, creating it
 with mode `0600` if necessary. The role removes the traditional `ll` alias line from that file
 so that `ll` uses eza when installed. It does not modify `.bash_aliases`.
 The alias displays white metadata, bold blue directories matching the Bash prompt, light grey (`38;5;246`) column headers, sizes,
-modification dates and punctuation (such as the `-` in permissions), orange Git branches, and green executables without text decorations.
+modification dates and punctuation (such as the `-` in permissions), orange Git branches, cyan (turquoise) symlink names, and green executables without text decorations.
 For symlinks, the `->` arrow, the directory part of the link target and broken link targets are light grey; the target's file name keeps
 the color of its file type. Broken link targets and mount points are not underlined. It ignores `LS_COLORS` for eza so that inherited
 styles cannot add underlines; the shell's `LS_COLORS` is unchanged.
 The alias includes `.` and `..`, shows long format with owner and group,
-human-readable binary sizes, type suffixes, directories first, and Git repository branches.
+human-readable binary sizes, type suffixes, alphabetical sorting (directories are not grouped first), and Git repository branches.
 Long branch names may be truncated by eza. `--git-repos-no-status` shows branches without
 the cost of checking repository status.
 
