@@ -4,7 +4,6 @@
     that:
       - ansible_facts['os_family'] in ['Debian', 'Archlinux']
       - eza_alias_name is match('^[a-zA-Z_][a-zA-Z0-9_]*$')
-      - eza_alias_name != 'll'
 
 - name: Eza  ----  Install
   ansible.builtin.import_tasks: 10-install.yml

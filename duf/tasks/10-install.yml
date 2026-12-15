@@ -1,0 +1,16 @@
+---
+- name: Duf  ----  Install  ----  Install package (Debian)
+  ansible.builtin.apt:
+    name: duf
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Duf  ----  Install  ----  Install package (Arch)
+  community.general.pacman:
+    name: duf
+    state: present
+  become: true
+  when: ansible_facts['os_family'] == "Archlinux"

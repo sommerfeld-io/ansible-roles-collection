@@ -1,0 +1,15 @@
+---
+- name: Duf  ----  Configure  ----  Add df alias
+  ansible.builtin.blockinfile:
+    path: "/home/{{ default_user }}/.bashrc"
+    create: true
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: '0600'
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - duf"
+    insertafter: EOF
+    block: |
+      if command -v duf >/dev/null 2>&1; then
+        alias df=duf
+      fi
+  become: true
