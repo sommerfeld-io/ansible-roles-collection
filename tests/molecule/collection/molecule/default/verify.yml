@@ -127,6 +127,8 @@
           - "eza_listing.stdout.find('repo/') < eza_listing.stdout.find('executable*')"
           - "'2.0Mi' in eza_listing.stdout"
           - "'\u001b[90mPermissions\u001b[0m' in eza_color.stdout"
+          - "'\u001b[1;34md\u001b[0m' in eza_color.stdout"
+          - "'\u001b[1;34mplain\u001b[0m' in eza_color.stdout"
           - "'\u001b[37m' in eza_color.stdout"
           - "'\u001b[90meza-test\u001b[0m' in eza_color.stdout"
           - "'\u001b[90mmain\u001b[0m' in eza_color.stdout"
