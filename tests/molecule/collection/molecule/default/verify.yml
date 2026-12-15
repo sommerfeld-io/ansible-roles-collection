@@ -33,6 +33,7 @@
         - /tmp/eza-role-verify
         - /tmp/eza-role-verify/plain
         - /tmp/eza-role-verify/repo
+        - /tmp/eza-role-verify/main-repo
 
     - name: Eza  ----  Prepare files
       ansible.builtin.copy:
@@ -42,21 +43,50 @@
       loop:
         - {name: .dotfile, mode: '0644'}
         - {name: file, mode: '0644'}
+        - {name: example.txt, mode: '0644'}
         - {name: executable, mode: '0755'}
+
+    - name: Eza  ----  Prepare human-readable size fixture
+      ansible.builtin.command:
+        argv: [truncate, -s, 2M, /tmp/eza-role-verify/large]
+        creates: /tmp/eza-role-verify/large
+
+    - name: Eza  ----  Prepare symlink
+      ansible.builtin.file:
+        src: file
+        dest: /tmp/eza-role-verify/link
+        state: link
 
     - name: Eza  ----  Initialize test repository
       ansible.builtin.command:
-        argv: [git, init, -b, eza-test, /tmp/eza-role-verify/repo]
-        creates: /tmp/eza-role-verify/repo/.git/HEAD
+        argv: [git, init, -b, "{{ item.branch }}", "/tmp/eza-role-verify/{{ item.dir }}"]
+        creates: "/tmp/eza-role-verify/{{ item.dir }}/.git/HEAD"
       become: true
       become_user: "{{ default_user }}"
+      loop:
+        - {dir: repo, branch: eza-test}
+        - {dir: main-repo, branch: main}
 
     - name: Eza  ----  Commit test repository
       ansible.builtin.command:
-        argv: [git, -C, /tmp/eza-role-verify/repo, -c, user.name=Test, -c, user.email=test@example.invalid, commit, --allow-empty, -m, test]
-        creates: /tmp/eza-role-verify/repo/.git/refs/heads/eza-test
+        argv:
+          - git
+          - -C
+          - "/tmp/eza-role-verify/{{ item.dir }}"
+          - -c
+          - user.name=Test
+          - -c
+          - user.email=test@example.invalid
+          - commit
+          - --allow-empty
+          - -m
+          - test
+        creates: "/tmp/eza-role-verify/{{ item.dir }}/.git/refs/heads/{{ item.branch }}"
       become: true
       become_user: "{{ default_user }}"
+      loop:
+        - {dir: repo, branch: eza-test}
+        - {dir: main-repo, branch: main}
 
     - name: Eza  ----  Check interactive aliases and listing
       ansible.builtin.command:
@@ -71,13 +101,14 @@
       register: eza_listing
       changed_when: false
 
-    - name: Eza  ----  Check executable color
+    - name: Eza  ----  Check listing colors
       ansible.builtin.command:
-        argv: [bash, -ic, "eza --color=always /tmp/eza-role-verify/executable"]
+        argv: [bash, -ic, "eza --color=always /tmp/eza-role-verify"]
       become: true
       become_user: "{{ default_user }}"
       environment:
         HOME: "/home/{{ default_user }}"
+        LS_COLORS: "di=4;34:*.txt=4;31"
       register: eza_color
       changed_when: false
 
@@ -88,6 +119,7 @@
           - "'# BEGIN ANSIBLE MANAGED BLOCK - eza' in (eza_bashrc.content | b64decode)"
           - "'alias eza=' in eza_listing.stdout"
           - "'--git-repos-no-status' in eza_listing.stdout"
+          - "'--header' in eza_listing.stdout"
           - "\"alias ll='ls -alFh --color=auto'\" in eza_listing.stdout"
           - "'eza-test' in eza_listing.stdout"
           - "'./' in eza_listing.stdout"
@@ -96,7 +128,13 @@
           - "'executable*' in eza_listing.stdout"
           - "eza_listing.stdout.find('plain/') < eza_listing.stdout.find('executable*')"
           - "eza_listing.stdout.find('repo/') < eza_listing.stdout.find('executable*')"
-          - "'\u001b[1;32m' in eza_color.stdout"
+          - "'2.0Mi' in eza_listing.stdout"
+          - "'\u001b[90mPermissions\u001b[0m' in eza_color.stdout"
+          - "'\u001b[37m' in eza_color.stdout"
+          - "'\u001b[90meza-test\u001b[0m' in eza_color.stdout"
+          - "'\u001b[90mmain\u001b[0m' in eza_color.stdout"
+          - "'\u001b[32mexecutable\u001b[0m' in eza_color.stdout"
+          - "eza_color.stdout is not search('\u001b\\[([0-9]+;)*4(;[0-9]+)*m')"
 
     - name: Bash  ----  Check SSH keypair was generated
       ansible.builtin.stat:
