@@ -1,0 +1,16 @@
+---
+- name: Eza  ----  Configure  ----  Add bash alias
+  ansible.builtin.blockinfile:
+    path: "/home/{{ default_user }}/.bashrc"
+    create: true
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: '0600'
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - eza"
+    insertafter: EOF
+    block: |
+      if command -v eza >/dev/null 2>&1; then
+        export EZA_COLORS="ex=1;32"
+        alias {{ eza_alias_name }}={{ ('eza ' ~ eza_alias_options) | quote }}
+      fi
+  become: true

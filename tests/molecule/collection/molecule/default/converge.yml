@@ -48,6 +48,9 @@
     - name: Run Roles  ----  Root  ----  Apply github-cli
       ansible.builtin.include_role:
         name: github-cli
+    - name: Run Roles  ----  Root  ----  Apply eza
+      ansible.builtin.include_role:
+        name: eza
     - name: Run Roles  ----  Root  ----  Apply kubectl
       ansible.builtin.include_role:
         name: kubectl
