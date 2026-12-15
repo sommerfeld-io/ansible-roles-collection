@@ -20,7 +20,7 @@ Ubuntu 22.04 is not a test target and is not supported by this role.
 The aliases are added in a marked block in `/home/{{ default_user }}/.bashrc`, creating it
 with mode `0600` if necessary. The role removes the traditional `ll` alias line from that file
 so that `ll` uses eza when installed. It does not modify `.bash_aliases`.
-The alias displays white metadata, blue directories, grey column headers, sizes and
+The alias displays white metadata, bold blue directories matching the Bash prompt, grey column headers, sizes and
 modification dates, orange Git branches, and green executables without text decorations. It ignores `LS_COLORS` for eza so that inherited
 styles cannot add underlines; the shell's `LS_COLORS` is unchanged.
 The alias includes `.` and `..`, shows long format with owner and group,
