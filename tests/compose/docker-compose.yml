@@ -112,7 +112,7 @@ services:
 
   ansible-runner:
     profiles: ["test"]
-    image: alpine/ansible:2.22.0
+    image: alpine/ansible:2.22.1
     container_name: ansible-runner
     volumes:
       - project-tests-volume:/workspaces/roles/tests:ro
