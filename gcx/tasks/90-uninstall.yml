@@ -20,3 +20,29 @@
   become: true
   become_user: "{{ default_user }}"
   when: gcx_install_scope == "user"
+
+- name: Gcx  ----  Uninstall  ----  Find Bash login profiles
+  ansible.builtin.stat:
+    path: "/home/{{ default_user }}/{{ item }}"
+  loop:
+    - .bash_profile
+    - .bash_login
+    - .profile
+  register: gcx_login_profiles
+  become: true
+  become_user: "{{ default_user }}"
+  when: gcx_install_scope == "user"
+
+- name: Gcx  ----  Uninstall  ----  Remove PATH line from login profiles
+  ansible.builtin.lineinfile:
+    path: "{{ item.stat.path }}"
+    regexp: '^export PATH=.*# managed by ansible: gcx$'
+    state: absent
+  loop: "{{ gcx_login_profiles.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  become: true
+  become_user: "{{ default_user }}"
+  when:
+    - gcx_install_scope == "user"
+    - item.stat.exists
