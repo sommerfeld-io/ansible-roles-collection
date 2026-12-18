@@ -38,7 +38,7 @@
     state: directory
     owner: "{{ gcx_owner }}"
     group: "{{ gcx_owner }}"
-    mode: u=rwx,g=rx,o=rx
+    mode: u=rwx,g=rx,o=
   become: true
   become_user: "{{ gcx_owner }}"
   when: gcx_install_scope == "user"

@@ -122,6 +122,10 @@
           - "'alias eza=' in eza_listing.stdout"
           - "'alias ll=' in eza_listing.stdout"
           - "'alias ll=\"ls -alFh --color=auto\"' not in (eza_bashrc.content | b64decode)"
+          - >-
+            (eza_bashrc.content | b64decode).find("alias ll='ls -alFh --color=auto'")
+            < (eza_bashrc.content | b64decode).find('# BEGIN ANSIBLE MANAGED BLOCK - eza')
+          - "\"alias ll='ls -alFh --color=auto'\" in (eza_bashrc.content | b64decode)"
           - "'--git-repos-no-status' in eza_listing.stdout"
           - "'--header' in eza_listing.stdout"
           - "'eza-test' in eza_listing.stdout"

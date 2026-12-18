@@ -9,7 +9,7 @@
     create: true
     owner: "{{ default_user }}"
     group: "{{ default_user }}"
-    mode: u=rw,g=r,o=
+    mode: u=rw,g=,o=
   become: true
   become_user: "{{ default_user }}"
   when:
