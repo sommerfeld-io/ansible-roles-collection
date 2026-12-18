@@ -18,8 +18,9 @@ Ubuntu 22.04 is not a test target and is not supported by this role.
 | `eza_alias_options` | Options supplied to eza by the alias | `-aa -l --header --classify=always -g --binary --total-size --git-repos-no-status --color=auto` |
 
 The aliases are added in a marked block in `/home/{{ default_user }}/.bashrc`, creating it
-with mode `0600` if necessary. The role removes the traditional `ll` alias line from that file
-so that `ll` uses eza when installed. It does not modify `.bash_aliases`.
+with mode `0600` if necessary. The role removes the legacy `ll` alias line from that file;
+the Bash role's fallback stays before the eza block so that `ll` uses eza when installed.
+It does not modify `.bash_aliases`.
 The alias displays white metadata, bold blue directories matching the Bash prompt, light grey (`38;5;246`) column headers, sizes,
 modification dates and punctuation (such as the `-` in permissions), orange Git branches, cyan (turquoise) symlink names, and green executables without text decorations.
 For symlinks, the `->` arrow, the directory part of the link target and broken link targets are light grey; the target's file name keeps

@@ -13,7 +13,7 @@ The official Ubuntu images from Docker Hub are minimal and do **not** include:
 - A non-root user (for realistic user-space testing)
 - Sudo configuration (for privilege escalation)
 
-Each test container uses a dedicated Dockerfile (e.g. `Dockerfile.ubuntu-26.04`, `Dockerfile.ubuntu-25.10`) to:
+Each test container uses a dedicated Dockerfile (e.g. `Dockerfile.ubuntu-26.10`, `Dockerfile.ubuntu-26.04`) to:
 
 - Install SSH, Python, sudo, netcat, and snapd (for snap package support)
 - Create a real user (`testuser`) with a home directory and password
@@ -29,18 +29,20 @@ This ensures your Ansible roles are tested in an environment that more closely m
 task test:run
 ```
 
-Multiple Ubuntu containers (e.g. 26.04, 25.10) as well as an Arch Linux container are built and started as test targets.
+Multiple Ubuntu containers (26.10, 26.04, 25.10, 25.04) as well as an Arch Linux container are built and started as test targets.
 
 The Ansible runner container waits for all targets to be healthy, then runs your playbook against them.
 
 - Inventory
-    - The inventory file is `hosts-docker.yml`.
+    - The inventory file is `ansible/hosts.yml`.
     - Update this file to match your test targets if you add more containers.
 - Playbook
-    - The default playbook is `ansible-playbook.yml`.
+    - The default playbook is `ansible/playbook.yml`.
     - Edit this file to specify which roles or tasks to test.
 - Extending
     - To test other OS versions, add more services to `docker-compose.yml` and update the inventory accordingly.
+
+The Molecule collection scenario also includes Ubuntu 26.10 from `tests/molecule/base.yml` and runs it through the existing idempotence and verification steps with `task molecule:test`.
 
 ### Limitations: Snap, VirtualBox, Vagrant
 
