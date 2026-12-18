@@ -60,6 +60,9 @@
     - name: Run Roles  ----  Root  ----  Apply helm
       ansible.builtin.include_role:
         name: helm
+    - name: Run Roles  ----  Root  ----  Apply node
+      ansible.builtin.include_role:
+        name: node
     - name: Run Roles  ----  Root  ----  Apply gcx (system scope)
       ansible.builtin.include_role:
         name: gcx
