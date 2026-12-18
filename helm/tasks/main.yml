@@ -11,6 +11,11 @@
     owner: "{{ default_user }}"
     group: "{{ default_user }}"
     mode: u=rwx,g=rx,o=rx
+    timeout: 30
+  register: helm_download
+  until: helm_download is succeeded
+  retries: 3
+  delay: 5
   when: not helm_binary.stat.exists
 
 - name: Helm Setup  ----  Extract tarball
