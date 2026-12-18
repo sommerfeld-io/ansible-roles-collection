@@ -16,7 +16,12 @@
         quiet: true
 
     - name: Gcx  ----  Verify  ----  Read PATH of a login shell for {{ default_user }}
-      ansible.builtin.command: bash -lc 'echo "$PATH"'
+      ansible.builtin.command:
+        argv:
+          - bash
+          - -lc
+          - 'echo "$PATH"'
+        expand_argument_vars: false
       register: gcx_login_path
       changed_when: false
       become: true

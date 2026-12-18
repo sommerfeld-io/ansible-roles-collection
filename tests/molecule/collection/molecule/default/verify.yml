@@ -291,8 +291,23 @@
         argv:
           - grep
           - -qxF
-          - 'export PATH="/home/{{ default_user }}/.local/bin:$PATH" # managed by ansible: gcx'
+          - 'export PATH=/home/{{ default_user }}/.local/bin:"$PATH" # managed by ansible: gcx'
           - /home/{{ default_user }}/.bashrc
+        expand_argument_vars: false
+      changed_when: false
+
+    - name: Gcx  ----  Check user install directory is on login and interactive PATH
+      ansible.builtin.command:
+        argv:
+          - bash
+          - "{{ item }}"
+          - 'case ":$PATH:" in *":/home/{{ default_user }}/.local/bin:"*) exit 0;; *) exit 1;; esac'
+        expand_argument_vars: false
+      loop:
+        - -lc
+        - -ic
+      become: true
+      become_user: "{{ default_user }}"
       changed_when: false
 
     - name: Gcx  ----  Check bash completion scripts were installed
