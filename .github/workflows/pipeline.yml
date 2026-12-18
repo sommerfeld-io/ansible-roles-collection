@@ -92,7 +92,7 @@ jobs:
     name: ${{ matrix.dockerfile }}
     strategy:
       matrix:
-        dockerfile: ['ubuntu-26_04', 'ubuntu-25_10', 'ubuntu-25_04', 'archlinux']
+        dockerfile: ['ubuntu-26_10', 'ubuntu-26_04', 'ubuntu-25_10', 'ubuntu-25_04', 'archlinux']
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

@@ -18,9 +18,32 @@ volumes:
 
 services:
 
-  lint-ubuntu-26_04:
+  lint-ubuntu-26_10:
     profiles: ["lint"]
     image: &hadolint-image hadolint/hadolint:latest
+    volumes:
+      - project-tests-volume:/workspaces/roles/tests:ro
+    working_dir: *default-workdir
+    entrypoint: hadolint Dockerfile.ubuntu-26.10
+    tty: *tty
+
+  ubuntu-26_10:
+    profiles: ["system-under-test"]
+    image: local/ubuntu:26.10
+    container_name: ubuntu-26_10
+    tty: *tty
+    command: /usr/sbin/sshd -D
+    mem_limit: 3g
+    build:
+      context: .
+      dockerfile: Dockerfile.ubuntu-26.10
+    healthcheck: *healthcheck
+
+  # ---------------------------------------------------------------------------
+
+  lint-ubuntu-26_04:
+    profiles: ["lint"]
+    image: *hadolint-image
     volumes:
       - project-tests-volume:/workspaces/roles/tests:ro
     working_dir: *default-workdir
@@ -124,6 +147,8 @@ services:
     environment:
       - ANSIBLE_HOST_KEY_CHECKING=False
     depends_on:
+      ubuntu-26_10:
+        condition: service_healthy
       ubuntu-26_04:
         condition: service_healthy
       ubuntu-25_10:
