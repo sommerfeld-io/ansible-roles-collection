@@ -1,2 +1,2 @@
-FROM sommerfeldio/devcontainer:1.2.0-ansible
+FROM sommerfeldio/devcontainer:1.3.2-ansible
 LABEL maintainer="sebastian@sommerfeld.io"
