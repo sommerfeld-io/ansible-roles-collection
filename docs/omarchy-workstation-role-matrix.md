@@ -8,41 +8,41 @@ Omarchy's default package set was read from [`basecamp/omarchy` `install/omarchy
 
 ## Matrix
 
-| Role                             | Tool / `tasks_from`        | Ubuntu | Arch | Preinstalled on Omarchy | Needed on Omarchy | Compatible w/ Omarchy | Decision |
-|-----------------------------------|-----------------------------|--------|------|--------------------------|--------------------|-------------------------|----------|
-| `ansible`                         | Ansible                    | yes    | yes  | no                       | yes                | yes                     | include  |
-| `atuin`                           | Atuin                      | yes    | yes  | no                       | yes                | yes                     | include  |
-| `bash`                            | Bash config                | yes    | yes  | n/a (base OS)            | yes                | yes                     | include  |
-| `claude`                          | Claude Code CLI            | yes    | yes  | **yes**                  | no                 | yes                     | include (dedicated role kept) |
-| `conky`                           | Conky                      | yes    | yes  | no                       | yes                | yes                     | include  |
-| `cron`                            | cron / cronie              | yes    | yes  | no                       | yes                | yes                     | include  |
-| `docker`                          | Docker                     | yes    | yes  | **yes**                  | no                 | yes                     | include (dedicated role kept) |
-| `filesystem`                      | Timezone, dirs, wallpapers | yes    | yes  | n/a                      | yes                | yes                     | include  |
-| `gcx`                             | Grafana Cloud CLI (gcx)    | yes    | yes  | no                       | yes                | yes                     | include  |
-| `git`                             | Git                        | yes    | yes  | likely (base-devel dep)  | yes                | yes                     | include  |
-| `git-repositories`                | Git repo cloning           | yes    | yes  | n/a                      | yes                | yes                     | include  |
-| `github-cli`                      | GitHub CLI                 | yes    | yes  | **yes**                  | no                 | yes                     | include (dedicated role kept) |
-| `hardening`                       | login.defs UMASK           | yes    | yes  | n/a                      | yes                | yes                     | include  |
-| `helm`                            | Helm                       | yes    | yes  | no                       | yes                | yes                     | include  |
-| `kubectl`                         | kubectl                    | yes    | yes  | no                       | yes                | yes                     | include  |
-| `minikube`                        | Minikube                   | no (disabled) | no (disabled) | no | unknown            | n/a                     | exclude (pre-existing tech debt, out of scope) |
-| `node`                            | Node.js                    | yes    | yes  | no                       | yes                | yes                     | include  |
-| `ollama`                          | Ollama                     | yes    | yes  | no                       | yes                | yes                     | include  |
-| `packages` (`main`)               | Base CLI packages          | yes    | yes  | partial overlap          | yes                | yes                     | include  |
-| `packages` (`desktop` - basics)   | GNOME Tweaks, Dell monitor ctl | yes | partial | no                    | yes                | partial                 | include (Tilix/rar/7z/Dell-monitor Arch pkgs still open TODO, pre-existing) |
-| `packages` (`desktop` - dev-tools)| FileZilla, rpi-imager      | yes    | yes  | no                       | yes                | yes                     | include  |
-| `packages` (`desktop` - dev-tools)| Postman                    | **removed** | **removed** | no          | no                 | no (AUR-only)           | removed entirely - never installed, purged on Ubuntu |
-| `packages` (`desktop` - sublime)  | Sublime Text               | yes    | yes  | no                       | yes                | yes                     | include  |
-| `packages` (`desktop` - chrome)   | Chromium                   | yes    | yes  | **yes**                  | yes                | yes                     | include (dedicated tool kept, same treatment as Docker/GitHub CLI/Claude Code) |
-| `packages` (`desktop` - chrome)   | Google Chrome (real)       | **removed** | **removed** | no          | no                 | n/a                     | removed entirely - never installed, purged on Ubuntu |
-| `packages` (`desktop` - media)    | VLC, ffmpeg, flac, wavpack, vorbis-tools, brasero, libdvdcss | yes | yes | no | yes | yes | include |
-| `packages` (`desktop` - media)    | Spotify                    | yes (snap) | yes (Omarchy only) | **yes** (Omarchy's own repo) | yes | yes (on Omarchy) | include (dedicated tool kept, same treatment as Docker/GitHub CLI/Claude Code); no-ops/fails on vanilla Arch (no package there), so skipped in test/CI like the Ubuntu snap install |
-| `packages` (`desktop` - media)    | asunder                    | **removed** | **removed** | no        | no                 | no (AUR-only)           | removed entirely - never installed, purged on Ubuntu |
-| `packages` (`desktop` - uninstall)| Remove preinstalled bloat  | yes    | yes  | n/a                      | yes                | yes                     | include  |
-| `taskfile-dev`                    | Task (go-task)             | yes    | yes  | no                       | yes                | yes                     | include  |
-| `virtualization` (VirtualBox)     | VirtualBox                 | yes    | yes  | no                       | yes                | yes                     | include  |
-| `virtualization` (Vagrant)        | Vagrant                    | yes    | yes (AUR via yay) | no             | yes                | yes (needs yay)         | include (AUR exception, documented in role README) |
-| `vscode`                          | VS Code                    | yes (MS build, snap) | yes (MS build, AUR via yay) | no | yes | yes (needs yay)         | include (AUR exception, documented in role README) |
+| Role | Tool / `tasks_from` | Ubuntu | Arch | Preinstalled on Omarchy | Needed on Omarchy | Compatible w/ Omarchy | Decision |
+| ----------------------------------- | ----------------------------- | -------- | ------ | -------------------------- | -------------------- | ------------------------- | ---------- |
+| `ansible` | Ansible | yes | yes | no | yes | yes | include |
+| `atuin` | Atuin | yes | yes | no | yes | yes | include |
+| `bash` | Bash config | yes | yes | n/a (base OS) | yes | yes | include |
+| `claude` | Claude Code CLI | yes | yes | **yes** | no | yes | include (dedicated role kept) |
+| `conky` | Conky | yes | yes | no | yes | yes | include |
+| `cron` | cron / cronie | yes | yes | no | yes | yes | include |
+| `docker` | Docker | yes | yes | **yes** | no | yes | include (dedicated role kept) |
+| `filesystem` | Timezone, dirs, wallpapers | yes | yes | n/a | yes | yes | include |
+| `gcx` | Grafana Cloud CLI (gcx) | yes | yes | no | yes | yes | include |
+| `git` | Git | yes | yes | likely (base-devel dep) | yes | yes | include |
+| `git-repositories` | Git repo cloning | yes | yes | n/a | yes | yes | include |
+| `github-cli` | GitHub CLI | yes | yes | **yes** | no | yes | include (dedicated role kept) |
+| `hardening` | login.defs UMASK | yes | yes | n/a | yes | yes | include |
+| `helm` | Helm | yes | yes | no | yes | yes | include |
+| `kubectl` | kubectl | yes | yes | no | yes | yes | include |
+| `minikube` | Minikube | no (disabled) | no (disabled) | no | unknown | n/a | exclude (pre-existing tech debt, out of scope) |
+| `node` | Node.js | yes | yes | no | yes | yes | include |
+| `ollama` | Ollama | yes | yes | no | yes | yes | include |
+| `packages` (`main`) | Base CLI packages | yes | yes | partial overlap | yes | yes | include |
+| `packages` (`desktop` - basics) | GNOME Tweaks, Dell monitor ctl | yes | partial | no | yes | partial | include (Tilix/rar/7z/Dell-monitor Arch pkgs still open TODO, pre-existing) |
+| `packages` (`desktop` - dev-tools) | FileZilla, rpi-imager | yes | yes | no | yes | yes | include |
+| `packages` (`desktop` - dev-tools) | Postman | **removed** | **removed** | no | no | no (AUR-only) | removed entirely - never installed, purged on Ubuntu |
+| `packages` (`desktop` - sublime) | Sublime Text | yes | yes | no | yes | yes | include |
+| `packages` (`desktop` - chrome) | Chromium | yes | yes | **yes** | yes | yes | include (dedicated tool kept, same treatment as Docker/GitHub CLI/Claude Code) |
+| `packages` (`desktop` - chrome) | Google Chrome (real) | **removed** | **removed** | no | no | n/a | removed entirely - never installed, purged on Ubuntu |
+| `packages` (`desktop` - media) | VLC, ffmpeg, flac, wavpack, vorbis-tools, brasero, libdvdcss | yes | yes | no | yes | yes | include |
+| `packages` (`desktop` - media) | Spotify | yes (snap) | yes (Omarchy only) | **yes** (Omarchy's own repo) | yes | yes (on Omarchy) | include (dedicated tool kept, same treatment as Docker/GitHub CLI/Claude Code); no-ops/fails on vanilla Arch (no package there), so skipped in test/CI like the Ubuntu snap install |
+| `packages` (`desktop` - media) | asunder | **removed** | **removed** | no | no | no (AUR-only) | removed entirely - never installed, purged on Ubuntu |
+| `packages` (`desktop` - uninstall) | Remove preinstalled bloat | yes | yes | n/a | yes | yes | include |
+| `taskfile-dev` | Task (go-task) | yes | yes | no | yes | yes | include |
+| `virtualization` (VirtualBox) | VirtualBox | yes | yes | no | yes | yes | include |
+| `virtualization` (Vagrant) | Vagrant | yes | yes (AUR via yay) | no | yes | yes (needs yay) | include (AUR exception, documented in role README) |
+| `vscode` | VS Code | yes (MS build, snap) | yes (MS build, AUR via yay) | no | yes | yes (needs yay) | include (AUR exception, documented in role README) |
 
 ## Notes
 

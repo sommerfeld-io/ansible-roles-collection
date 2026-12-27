@@ -9,13 +9,14 @@ Always use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 **Format:** `<type>(optional scope): <description>`
 
 | Type | Effect | When to use |
-|------|--------|-------------|
+| ------ | -------- | ------------- |
 | `fix` | PATCH release | Patches a bug |
 | `feat` | MINOR release | Introduces a new feature |
 | `BREAKING CHANGE` footer | MAJOR release | Introduces a breaking API change |
 | `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test` | No release | All other changes |
 
 **Rules:**
+
 - A scope may be added in parentheses for extra context: `feat(parser): add ability to parse arrays`. A scope may **NOT** contain a slash (`/`).
 - Breaking changes must include `BREAKING CHANGE:` in the footer: `feat: drop support for Node 6`
 - Commit message titles must also match the project pattern: `^(fix|feat|build|chore|ci|docs|style|refactor|perf|test)/[a-z0-9._-]+$`
@@ -25,6 +26,7 @@ Write commit messages using the Conventional Commits format, ensuring the header
 ## Project Overview
 
 This is the **`sommerfeld-io` organization's `.github` meta-repository**. It serves as:
+
 - Fallback community health files (PR templates, issue templates, code of conduct) for all org repos without their own `.github/` directory
 - Reusable GitHub Actions workflow library referenced by other repositories
 - Conventions and standards for all `sommerfeld-io` projects
@@ -34,7 +36,7 @@ Key docs: [Development Guide](../docs/development-guide.md) | [Contributing](../
 ## Commands
 
 ```bash
-task lint          # Run all linters (YAML, Ansible, filenames, markdown-links) via Docker
+task lint          # Run all linters (YAML, Ansible, filenames, folders, Markdown) via Docker
 task test:run      # Full test: Docker Compose (multi-version Ubuntu) + Ansible provisioning
 task cleanup       # Remove .cache, node_modules, .ansible, Docker artifacts
 ```
@@ -49,7 +51,7 @@ task cleanup       # Remove .cache, node_modules, .ansible, Docker artifacts
 
 Every role follows this layout:
 
-```
+```text
 role-name/
 ├── README.md             # Documents variables and usage
 ├── defaults/main.yml     # Default variables (always role-prefixed)
@@ -69,11 +71,13 @@ Some roles expose multiple entry points via `tasks_from` (e.g. `packages` has `m
 Always prefix variables with the role name: `docker_version`, `packages_ctop_version`, `helm_architecture`.
 
 **Task naming**:
+
 ```yaml
 - name: Role Name  ----  Section  ----  Action
 ```
 
 **OS detection** - always use `when:` with `ansible_facts['os_family']`, never hardcode paths:
+
 ```yaml
 when: ansible_facts['os_family'] == "Debian"
 when: ansible_facts['os_family'] == "Archlinux"
@@ -95,4 +99,4 @@ Config in [.ansible-lint.yml](../.ansible-lint.yml): profile `basic`, offline mo
 
 ## CI/CD
 
-Pipeline at [.github/workflows/pipeline.yml](./workflows/pipeline.yml): ShellCheck → lint matrix → semantic-release on `main`. Markdown links are checked in [.github/workflows/docs.yml](./workflows/docs.yml) (`markdown-links`), which also runs for Markdown-only changes.
+Pipeline at [.github/workflows/pipeline.yml](./workflows/pipeline.yml): ShellCheck → lint matrix → semantic-release on `main`. Markdown files and their links are checked in [.github/workflows/docs.yml](./workflows/docs.yml) (lint matrix: `markdown`, `markdown-links`), which also runs for Markdown-only changes.

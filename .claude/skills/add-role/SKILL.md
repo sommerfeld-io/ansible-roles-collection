@@ -15,6 +15,7 @@ Scaffold a new Ansible role in this repository following the project conventions
 ## Inputs
 
 The user will provide (via argument or prompt):
+
 - **Role name** (required): lowercase, hyphen-separated (e.g. `my-role`). This becomes the top-level directory name.
 - **Description** (optional): one-sentence description of what the role does.
 - **Has defaults** (optional): whether to create `defaults/main.yml` (default: yes if the role has configurable variables).
@@ -28,6 +29,7 @@ If the role name is missing, ask the user for it before proceeding.
 ### 1. Create `<role-name>/tasks/main.yml`
 
 Import numbered subtasks using `ansible.builtin.import_tasks`. Use this skeleton:
+
 ```yaml
 ---
 - name: <Role Title>  ----  Install
@@ -43,6 +45,7 @@ Import numbered subtasks using `ansible.builtin.import_tasks`. Use this skeleton
 ### 2. Create `<role-name>/tasks/10-install.yml`
 
 Stub install tasks. If OS-specific, include both Debian and Archlinux blocks with `when:` guards:
+
 ```yaml
 ---
 - name: <Role Title>  ----  Install  ----  Install package (Debian)
@@ -74,6 +77,7 @@ Stub uninstall tasks with `state: absent`.
 ---
 <role_name>_version: "1.0.0"
 ```
+
 All variables **must** be prefixed with the role name (underscores, no hyphens): e.g. `my_role_version`.
 
 ### 6. Create `<role-name>/handlers/main.yml` (if needs handler)
@@ -90,6 +94,7 @@ All variables **must** be prefixed with the role name (underscores, no hyphens):
 ### 7. Create `<role-name>/README.md`
 
 Use this exact structure:
+
 ```markdown
 # Role: <role-name>
 

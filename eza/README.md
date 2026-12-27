@@ -12,9 +12,9 @@ Ubuntu 22.04 is not a test target and is not supported by this role.
 
 ## Optional Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `eza_alias_name` | Additional Bash alias name for eza | `eza` |
+| Variable            | Description                          | Default                                                                                         |
+|---------------------|--------------------------------------|-------------------------------------------------------------------------------------------------|
+| `eza_alias_name`    | Additional Bash alias name for eza   | `eza`                                                                                           |
 | `eza_alias_options` | Options supplied to eza by the alias | `-aa -l --header --classify=always -g --binary --total-size --git-repos-no-status --color=auto` |
 
 The aliases are added in a marked block in `/home/{{ default_user }}/.bashrc`, creating it
