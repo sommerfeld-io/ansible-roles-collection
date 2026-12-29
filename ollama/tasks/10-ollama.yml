@@ -1,11 +1,29 @@
 ---
 - name: Ollama  ----  Install
   block:
-    - name: Ollama  ----  Install  ----  Install via official script
-      ansible.builtin.shell: curl -fsSL https://ollama.com/install.sh | sh
+    - name: Ollama  ----  Install  ----  Detect installed version
+      ansible.builtin.command: /usr/local/bin/ollama --version
+      register: ollama_installed_version
+      changed_when: false
+      failed_when: false
+
+    - name: Ollama  ----  Install  ----  Look up latest release
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/ollama/ollama/releases/latest
+        return_content: true
+      register: ollama_latest_release
+
+    # The official script also handles upgrades and removes the libraries of the previous version
+    - name: Ollama  ----  Install  ----  Install or upgrade via official script
+      ansible.builtin.shell: set -o pipefail && curl -fsSL https://ollama.com/install.sh | sh
       args:
         executable: /bin/bash
-        creates: /usr/local/bin/ollama
+      when: ollama_current is version(ollama_latest, '<')
+      changed_when: true
+      notify: Restart ollama
+      vars:
+        ollama_current: "{{ ollama_installed_version.stdout | default('', true) | regex_findall('[0-9]+[.][0-9]+[.][0-9]+') | last | default('0.0.0', true) }}"
+        ollama_latest: "{{ ollama_latest_release.json.tag_name | regex_replace('^v', '') }}"
 
     - name: Ollama  ----  Install  ----  Verify version
       ansible.builtin.command: ollama --version
