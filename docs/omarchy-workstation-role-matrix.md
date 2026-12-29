@@ -30,6 +30,7 @@ Omarchy's default package set was read from [`basecamp/omarchy` `install/omarchy
 | `node` | Node.js | yes | yes | no | yes | yes | include |
 | `ollama` | Ollama | yes | yes | no | yes | yes | include |
 | `packages` (`main`) | Base CLI packages | yes | yes | partial overlap | yes | yes | include |
+| `packages` (`main`) | Neovim (replaces Vim) | yes | yes | **yes** | yes | yes | include (Vim is uninstalled, `vim` is an alias for `nvim`) |
 | `packages` (`desktop` - basics) | GNOME Tweaks, Dell monitor ctl | yes | partial | no | yes | partial | include (Tilix/rar/7z/Dell-monitor Arch pkgs still open TODO, pre-existing) |
 | `packages` (`desktop` - dev-tools) | FileZilla, rpi-imager | yes | yes | no | yes | yes | include |
 | `packages` (`desktop` - dev-tools) | Postman | **removed** | **removed** | no | no | no (AUR-only) | removed entirely - never installed, purged on Ubuntu |
