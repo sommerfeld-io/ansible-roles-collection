@@ -18,6 +18,9 @@
   # Molecule's idempotence check.
   tags: [molecule-idempotence-notest]
 
+- name: Git  ----  Install basics
+  ansible.builtin.import_tasks: 10-basics.yml
+
 - name: Git  ----  Copy git configuration
   ansible.builtin.copy:
     src: ../files/.gitconfig
