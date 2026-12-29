@@ -20,6 +20,7 @@ Omarchy's default package set was read from [`basecamp/omarchy` `install/omarchy
 | `filesystem` | Timezone, dirs, wallpapers | yes | yes | n/a | yes | yes | include |
 | `gcx` | Grafana Cloud CLI (gcx) | yes | yes | no | yes | yes | include |
 | `git` | Git | yes | yes | likely (base-devel dep) | yes | yes | include |
+| `git` | lazygit | yes (25.10+) | yes | **yes** | no | yes | include (dedicated tool kept, same treatment as Docker/GitHub CLI/Claude Code) |
 | `git-repositories` | Git repo cloning | yes | yes | n/a | yes | yes | include |
 | `github-cli` | GitHub CLI | yes | yes | **yes** | no | yes | include (dedicated role kept) |
 | `hardening` | login.defs UMASK | yes | yes | n/a | yes | yes | include |

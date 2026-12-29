@@ -9,6 +9,13 @@
       ansible.builtin.command: grep -q '^UMASK 027' /etc/login.defs
       changed_when: false
 
+    - name: Git  ----  Check lazygit was installed
+      ansible.builtin.command: lazygit --version
+      changed_when: false
+      when: >-
+        ansible_facts['os_family'] == "Archlinux" or
+        ansible_facts['distribution_version'] is version('25.10', '>=')
+
     - name: Eza  ----  Check installed version
       ansible.builtin.command: eza --version
       register: eza_version_output
