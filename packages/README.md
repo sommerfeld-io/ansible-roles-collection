@@ -2,6 +2,8 @@
 
 With `tasks_from: main` The role installs packages, which are common to all machines, via the system package manager. This should be run as `root`.
 
+The basic packages include Neovim, which replaces Vim: the `vim` and `vim-runtime` packages are uninstalled and `vim` becomes a Bash alias for `nvim` in the `.bashrc` of `{{ default_user }}` and `root`. On Arch, `/root/.bash_profile` is set up to load `.bashrc`, so the alias also works in root login shells. This also applies to `tasks_from: basics`. On Ubuntu, `vim-tiny` and `vim-common` are kept because they can be part of the base system.
+
 With `tasks_from: ubuntu` The role installs packages specific to Ubuntu-based systems. This should be run as `root`.
 
 With `tasks_from: raspi` The role installs packages specific to Raspberry Pi systems. This should be run as `root`.

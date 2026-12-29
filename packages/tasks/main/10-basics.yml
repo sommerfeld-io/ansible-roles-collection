@@ -15,10 +15,19 @@
           - ncdu
           - nmap
           - jq
-          - vim
+          - neovim
           - tree
         state: latest
         update_cache: true
+
+    # Replaced by neovim. vim-tiny and vim-common are kept, they can be part of the base system.
+    - name: Packages Main  ----  Ubuntu  ----  Basics  ----  Uninstall vim
+      ansible.builtin.apt:
+        pkg: &uninstall-packages
+          - vim
+          - vim-runtime
+        state: absent
+        purge: true
 
     - name: Packages Main  ----  Ubuntu  ----  Basics  ----  Install Dev tools
       ansible.builtin.apt:
@@ -47,6 +56,11 @@
         state: present
         update_cache: true
 
+    - name: Packages Main  ----  Arch  ----  Basics  ----  Uninstall vim
+      community.general.pacman:
+        name: *uninstall-packages
+        state: absent
+
     - name: Packages Main  ----  Arch  ----  Additionals  ----  Install additional packages
       community.general.pacman:
         name:
@@ -67,3 +81,31 @@
           - python-pip
         state: present
         update_cache: true
+
+# default_user can be root itself (e.g. on the DigitalOcean droplet), hence the unique filter.
+- name: Packages Main  ----  Basics  ----  Add vim alias for neovim
+  ansible.builtin.blockinfile:
+    path: "{{ '/root' if item == 'root' else '/home/' ~ item }}/.bashrc"
+    create: true
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0600'
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - neovim"
+    insertafter: EOF
+    block: |
+      if command -v nvim >/dev/null 2>&1; then
+        alias vim=nvim
+      fi
+  loop: "{{ [default_user, 'root'] | unique }}"
+
+# Arch does not ship a .bash_profile for root, so login shells (console login, sudo -i, su -)
+# would not read /root/.bashrc. The line is the same as in /etc/skel/.bash_profile.
+- name: Packages Main  ----  Arch  ----  Basics  ----  Load .bashrc in root login shells
+  ansible.builtin.lineinfile:
+    path: /root/.bash_profile
+    line: '[[ -f ~/.bashrc ]] && . ~/.bashrc'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  when: ansible_facts['os_family'] == "Archlinux"

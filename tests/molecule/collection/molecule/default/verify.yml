@@ -156,6 +156,41 @@
           - "'\u001b[38;5;246mmissing\u001b[0m' in eza_color.stdout"
           - "eza_color.stdout is not search('\u001b\\[([0-9]+;)*4(;[0-9]+)*m')"
 
+    - name: Neovim  ----  Check installed version
+      ansible.builtin.command: nvim --version
+      changed_when: false
+
+    - name: Neovim  ----  Gather installed packages
+      ansible.builtin.package_facts:
+
+    - name: Neovim  ----  Check vim alias
+      ansible.builtin.command: bash -ic "alias vim"
+      become: true
+      become_user: "{{ default_user }}"
+      environment:
+        HOME: "/home/{{ default_user }}"
+      register: neovim_alias
+      changed_when: false
+
+    - name: Neovim  ----  Check vim alias for root (login and non-login shells)
+      ansible.builtin.command: bash {{ item }} "alias vim"
+      environment:
+        HOME: /root
+      loop:
+        - -ic
+        - -lic
+      register: neovim_root_alias
+      changed_when: false
+      failed_when: neovim_root_alias.stdout != "alias vim='nvim'"
+
+    - name: Neovim  ----  Assert vim was replaced
+      ansible.builtin.assert:
+        that:
+          - "'neovim' in ansible_facts['packages']"
+          - "'vim' not in ansible_facts['packages']"
+          - "'vim-runtime' not in ansible_facts['packages']"
+          - "neovim_alias.stdout == \"alias vim='nvim'\""
+
     - name: Duf  ----  Check installed version
       ansible.builtin.command: duf --version
       changed_when: false
