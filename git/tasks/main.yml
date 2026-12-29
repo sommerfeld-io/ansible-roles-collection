@@ -1,42 +1,69 @@
 ---
-- name: Git  ----  Install package (Ubuntu/Debian)
-  ansible.builtin.apt:
-    pkg: &packages
-      - git
-    state: &state latest
-    update_cache: &update true
+- name: Git  ----  Ubuntu
   when: ansible_facts['os_family'] == "Debian"
+  block:
 
-- name: Git  ----  Install package (Arch)
-  community.general.pacman:
-    name: *packages
-    state: *state
-    update_cache: *update
+    - name: Git  ----  Ubuntu  ----  Install git
+      ansible.builtin.apt:
+        pkg:
+          - git
+        state: latest
+        update_cache: true
+
+    # Ubuntu ships lazygit in its repositories (universe) since 25.10. Older releases do not
+    # have the package, so they are skipped. The same goes for Debian-based RasPi systems,
+    # which also use this role.
+    - name: Git  ----  Ubuntu  ----  Install lazygit
+      ansible.builtin.apt:
+        pkg:
+          - lazygit
+        state: latest
+        update_cache: true
+      when:
+        - ansible_facts['distribution'] == "Ubuntu"
+        - ansible_facts['distribution_version'] is version('25.10', '>=')
+
+- name: Git  ----  Arch
   when: ansible_facts['os_family'] == "Archlinux"
-  # state: latest against Arch's rolling-release repos can genuinely report changed a second
-  # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
-  # Molecule's idempotence check.
-  tags: [molecule-idempotence-notest]
+  block:
 
-- name: Git  ----  Install basics
-  ansible.builtin.import_tasks: 10-basics.yml
+    # state: latest against Arch's rolling-release repos can genuinely report changed a second
+    # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+    # Molecule's idempotence check.
+    - name: Git  ----  Arch  ----  Install git
+      community.general.pacman:
+        name:
+          - git
+        state: latest
+        update_cache: true
+      tags: [molecule-idempotence-notest]
 
-- name: Git  ----  Copy git configuration
-  ansible.builtin.copy:
-    src: ../files/.gitconfig
-    dest: "/home/{{ default_user }}/.gitconfig"
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
-    mode: u=rw,g=r,o=
+    - name: Git  ----  Arch  ----  Install lazygit
+      community.general.pacman:
+        name:
+          - lazygit
+        state: present
+        update_cache: true
 
-- name: Git  ----  Config  ----  Write aliases to .bashrc
-  ansible.builtin.lineinfile:
-    create: true
-    mode: u=rw,g=,o=
-    dest: "/home/{{ default_user }}/.bashrc"
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
-    line: "{{ item }}"
-    state: present
-  loop:
-    - alias pull-all-repos="git all pull"
+- name: Git  ----  Configure
+  block:
+
+    - name: Git  ----  Configure  ----  Copy git configuration
+      ansible.builtin.copy:
+        src: ../files/.gitconfig
+        dest: "/home/{{ default_user }}/.gitconfig"
+        owner: "{{ default_user }}"
+        group: "{{ default_user }}"
+        mode: u=rw,g=r,o=
+
+    - name: Git  ----  Configure  ----  Write aliases to .bashrc
+      ansible.builtin.lineinfile:
+        create: true
+        mode: u=rw,g=,o=
+        dest: "/home/{{ default_user }}/.bashrc"
+        owner: "{{ default_user }}"
+        group: "{{ default_user }}"
+        line: "{{ item }}"
+        state: present
+      loop:
+        - alias pull-all-repos="git all pull"
