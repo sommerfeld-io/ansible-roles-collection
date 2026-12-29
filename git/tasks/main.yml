@@ -5,7 +5,7 @@
 
     - name: Git  ----  Ubuntu  ----  Install git
       ansible.builtin.apt:
-        pkg:
+        pkg: &git-packages
           - git
         state: latest
         update_cache: true
@@ -15,7 +15,7 @@
     # which also use this role.
     - name: Git  ----  Ubuntu  ----  Install lazygit
       ansible.builtin.apt:
-        pkg:
+        pkg: &lazygit-packages
           - lazygit
         state: latest
         update_cache: true
@@ -32,16 +32,14 @@
     # Molecule's idempotence check.
     - name: Git  ----  Arch  ----  Install git
       community.general.pacman:
-        name:
-          - git
+        name: *git-packages
         state: latest
         update_cache: true
       tags: [molecule-idempotence-notest]
 
     - name: Git  ----  Arch  ----  Install lazygit
       community.general.pacman:
-        name:
-          - lazygit
+        name: *lazygit-packages
         state: present
         update_cache: true
 
