@@ -1,0 +1,111 @@
+---
+- name: Packages Main  ----  Ubuntu  ----  Neovim
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+
+    - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Install
+      ansible.builtin.apt:
+        pkg:
+          - neovim
+        state: latest
+        update_cache: true
+
+    # Replaced by neovim. vim-tiny and vim-common are kept, they can be part of the base system.
+    - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Uninstall vim
+      ansible.builtin.apt:
+        pkg: &uninstall-packages
+          - vim
+          - vim-runtime
+        state: absent
+        purge: true
+
+    - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Read installed version
+      ansible.builtin.command: nvim --version
+      register: packages_neovim_version_output
+      changed_when: false
+      check_mode: false
+      failed_when: false # nvim is missing in check mode on a new host
+
+    # LazyVim needs Neovim 0.11.2 or newer. Ubuntu ships that since 26.04, older releases keep plain Neovim.
+    - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Configure
+      vars:
+        packages_neovim_version: "{{ packages_neovim_version_output.stdout | default('', true) | regex_search('NVIM v([0-9.]+)', '\\1') | default(['0'], true) | first }}"
+        packages_neovim_home: "{{ '/root' if default_user == 'root' else '/home/' ~ default_user }}"
+      when: packages_neovim_version is version('0.11.2', '>=')
+      block:
+
+        - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Install tools used by the plugins
+          ansible.builtin.apt:
+            pkg:
+              - fd-find
+              - fzf
+              - gcc
+              - git
+              - libc6-dev
+              - ripgrep
+              - tree-sitter-cli
+              - unzip
+            state: latest
+
+        # Created on its own so that an existing directory keeps its mode.
+        - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Create config directory
+          ansible.builtin.file:
+            path: "{{ packages_neovim_home }}/.config"
+            state: directory
+            owner: "{{ default_user }}"
+            group: "{{ default_user }}"
+
+        # The plugins themselves are downloaded by lazy.nvim on the first start of nvim.
+        - name: Packages Main  ----  Ubuntu  ----  Neovim  ----  Copy config
+          ansible.builtin.copy:
+            src: neovim/
+            dest: "{{ packages_neovim_home }}/.config/nvim/"
+            owner: "{{ default_user }}"
+            group: "{{ default_user }}"
+            mode: u=rw,g=r,o=
+            directory_mode: u=rwx,g=rx,o=
+
+# Only the package. The config (~/.config/nvim) belongs to Omarchy and is not touched.
+- name: Packages Main  ----  Arch  ----  Neovim
+  when: ansible_facts['os_family'] == "Archlinux"
+  block:
+
+    - name: Packages Main  ----  Arch  ----  Neovim  ----  Install
+      community.general.pacman:
+        name:
+          - neovim
+        state: present
+        update_cache: true
+
+    - name: Packages Main  ----  Arch  ----  Neovim  ----  Uninstall vim
+      community.general.pacman:
+        name: *uninstall-packages
+        state: absent
+
+# default_user can be root itself (e.g. on the DigitalOcean droplet), hence the unique filter.
+- name: Packages Main  ----  Neovim  ----  Add vim alias
+  ansible.builtin.blockinfile:
+    path: "{{ '/root' if item == 'root' else '/home/' ~ item }}/.bashrc"
+    create: true
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0600'
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - neovim"
+    insertafter: EOF
+    block: |
+      if command -v nvim >/dev/null 2>&1; then
+        alias vim=nvim
+      fi
+  loop: "{{ [default_user, 'root'] | unique }}"
+
+# Arch does not ship a .bash_profile for root, so login shells (console login, sudo -i, su -)
+# would not read /root/.bashrc. The line is the same as in /etc/skel/.bash_profile.
+- name: Packages Main  ----  Arch  ----  Neovim  ----  Load .bashrc in root login shells
+  ansible.builtin.lineinfile:
+    path: /root/.bash_profile
+    line: '[[ -f ~/.bashrc ]] && . ~/.bashrc'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  when: ansible_facts['os_family'] == "Archlinux"

@@ -191,6 +191,19 @@
           - "'vim-runtime' not in ansible_facts['packages']"
           - "neovim_alias.stdout == \"alias vim='nvim'\""
 
+    - name: Neovim  ----  Look up the LazyVim config
+      ansible.builtin.stat:
+        path: "/home/{{ default_user }}/.config/nvim/lua/plugins/theme.lua"
+      register: neovim_config
+
+    - name: Neovim  ----  Assert only Ubuntu 26.04 and newer got the config
+      ansible.builtin.assert:
+        that:
+          - >-
+            neovim_config.stat.exists == (ansible_facts['os_family'] == 'Debian' and
+            ansible_facts['distribution_version'] is version('26.04', '>='))
+          - not neovim_config.stat.exists or neovim_config.stat.pw_name == default_user
+
     - name: Duf  ----  Check installed version
       ansible.builtin.command: duf --version
       changed_when: false

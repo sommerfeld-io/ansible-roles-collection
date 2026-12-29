@@ -3,3 +3,6 @@
 # need only these (tasks_from: basics, e.g. the DigitalOcean droplet).
 - name: Packages  ----  Install basics
   ansible.builtin.import_tasks: main/10-basics.yml
+
+- name: Packages  ----  Install neovim
+  ansible.builtin.import_tasks: main/12-neovim.yml

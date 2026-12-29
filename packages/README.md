@@ -4,6 +4,8 @@ With `tasks_from: main` The role installs packages, which are common to all mach
 
 The basic packages include Neovim, which replaces Vim: the `vim` and `vim-runtime` packages are uninstalled and `vim` becomes a Bash alias for `nvim` in the `.bashrc` of `{{ default_user }}` and `root`. On Arch, `/root/.bash_profile` is set up to load `.bashrc`, so the alias also works in root login shells. This also applies to `tasks_from: basics`. On Ubuntu, `vim-tiny` and `vim-common` are kept because they can be part of the base system.
 
+On Ubuntu, the role also configures Neovim for `{{ default_user }}` to look like Neovim on Omarchy: LazyVim with the `github_dark` theme and a transparent background. The config in `files/neovim` is copied to `~/.config/nvim` and overwrites files with the same name; the tools its plugins need are installed as well. The first start of `nvim` downloads the plugins and needs internet access. LazyVim needs Neovim 0.11.2 or newer, so Ubuntu releases before 26.04 get Neovim without this config. On Arch, the Neovim config is not touched.
+
 With `tasks_from: ubuntu` The role installs packages specific to Ubuntu-based systems. This should be run as `root`.
 
 With `tasks_from: raspi` The role installs packages specific to Raspberry Pi systems. This should be run as `root`.
