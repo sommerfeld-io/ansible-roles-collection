@@ -1,0 +1,17 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+  vars:
+    default_user: molecule
+  tasks:
+    - name: Verify the omarchy roles on Arch
+      ansible.builtin.include_tasks: ../../../../compose/ansible/tasks/arch/omarchy-verify.yml
+      when: ansible_facts['os_family'] == "Archlinux"
+
+    - name: Check that the roles did nothing on Ubuntu
+      ansible.builtin.stat:
+        path: /home/{{ default_user }}/.config
+      register: ubuntu_config
+      failed_when: ubuntu_config.stat.exists
+      when: ansible_facts['os_family'] == "Debian"

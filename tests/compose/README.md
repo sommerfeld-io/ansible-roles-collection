@@ -70,6 +70,14 @@ The Molecule collection scenario also includes Ubuntu 26.10 from `tests/molecule
 - Per-OS variables (e.g. `architecture`) are set directly on the `ubuntu` and `archlinux` inventory groups in `ansible/hosts.yml` - no explicit `vars_files` per OS are needed in the playbook.
 - Role tasks are written with internal `ansible_facts['os_family']` guards, so the same playbook runs unmodified against both the Ubuntu and Arch Linux containers.
 
+### Omarchy roles
+
+The `omarchy-*` roles are tested on the Arch Linux container. `ansible/tasks/arch/omarchy-fixtures.yml` first makes it look like an Omarchy workstation: it creates Hyprland and Waybar config files and installs small stubs for `snapper`, `omarchy`, `omarchy-shell` and `omarchy-restart-shell`. `ansible/tasks/arch/omarchy-verify.yml` then checks the result. On the Ubuntu containers the roles run too, but skip all their tasks.
+
+The Molecule scenario `tests/molecule/omarchy` uses the same two files and also checks that a second run changes nothing.
+
+The stubs show that the roles call the commands as intended. Real snapshots, the Hyprland reload and the look of the plugins can only be checked on a real Omarchy workstation.
+
 ### Why Docker-based testing is preferred over Vagrant
 
 While Docker-based testing has limitations (such as not supporting systemd, snap, or kernel modules), using Vagrant is not a better alternative for modern Ubuntu testing:

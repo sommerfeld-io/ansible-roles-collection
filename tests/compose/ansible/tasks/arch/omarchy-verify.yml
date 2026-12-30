@@ -1,0 +1,79 @@
+---
+# Checks what the omarchy-* roles did on a container prepared by omarchy-fixtures.yml. Shared by
+# the Docker Compose tests and the Molecule scenario tests/molecule/omarchy. Runs as root.
+
+- name: Omarchy Verify  ----  Check theme and plugin files
+  ansible.builtin.stat:
+    path: "/home/{{ default_user }}/.config/omarchy/{{ item }}"
+  register: omarchy_verify_files
+  failed_when: not omarchy_verify_files.stat.exists or omarchy_verify_files.stat.pw_name != default_user
+  loop:
+    - themes/github-dark/colors.toml
+    - themes/github-dark/shell.lock.toml
+    - themes/github-dark/backgrounds/0-11.jpg
+    - plugins/sommerfeld-io.docker/BarWidget.qml
+    - plugins/sommerfeld-io.github/BarWidget.qml
+    - plugins/sommerfeld-io.grafana-alerts/BarWidget.qml
+    - plugins/sommerfeld-io.system/BarWidget.qml
+
+- name: Omarchy Verify  ----  Check default browser, keybindings and monitor layout
+  ansible.builtin.command:
+    argv: [grep, -qF, "{{ item.text }}", "/home/{{ default_user }}/.config/{{ item.file }}"]
+  changed_when: false
+  loop:
+    - {file: mimeapps.list, text: 'text/html=firefox.desktop'}
+    - {file: hypr/bindings.lua, text: 'o.bind("SUPER + L", "Lock screen", "omarchy-system-lock")'}
+    - {file: hypr/monitors.lua, text: 'hl.monitor({ output = "eDP-1"'}
+
+- name: Omarchy Verify  ----  Check obsolete workspace pin was removed
+  ansible.builtin.command: grep -F 'hl.workspace_rule' /home/{{ default_user }}/.config/hypr/monitors.lua
+  register: omarchy_verify_pins
+  changed_when: false
+  failed_when: omarchy_verify_pins.rc != 1
+
+- name: Omarchy Verify  ----  Read Waybar config
+  ansible.builtin.slurp:
+    src: /home/{{ default_user }}/.config/waybar/config.jsonc
+  register: omarchy_verify_waybar
+
+- name: Omarchy Verify  ----  Check Waybar shows all ten workspaces and is still valid
+  ansible.builtin.assert:
+    that: >-
+      (omarchy_verify_waybar.content | b64decode | regex_replace('(?m)^\s*//.*$', '')
+      | from_json)['hyprland/workspaces']['persistent-workspaces'] | length == 10
+
+- name: Omarchy Verify  ----  Check file chooser shows hidden files
+  ansible.builtin.command: >-
+    runuser -u {{ default_user }} --
+    dbus-run-session -- gsettings get {{ item }} show-hidden
+  register: omarchy_verify_show_hidden
+  changed_when: false
+  failed_when: omarchy_verify_show_hidden.stdout | trim != 'true'
+  loop:
+    - org.gtk.gtk4.Settings.FileChooser
+    - org.gtk.Settings.FileChooser
+
+- name: Omarchy Verify  ----  Read state of the Omarchy stubs
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  register: omarchy_verify_state
+  loop:
+    - /home/{{ default_user }}/.omarchy-stub.json
+    - /home/{{ default_user }}/.omarchy-stub-restarts
+    - /var/lib/snapper-stub/root.json
+    - /var/lib/snapper-stub/home.json
+
+- name: Omarchy Verify  ----  Check clock format, enabled plugins, shell restart and snapshots
+  ansible.builtin.assert:
+    that:
+      - omarchy_state.bar['omarchy.clock.format'] == 'dddd yyyy-MM-dd HH:mm'
+      - omarchy_state.enabled | length == 4
+      - omarchy_state.enabled.values() | unique | list == ['right']
+      - omarchy_restarts == ['restart']
+      - snapshots_root | length == 1
+      - snapshots_home | length == 1
+  vars:
+    omarchy_state: "{{ omarchy_verify_state.results[0].content | b64decode | from_json }}"
+    omarchy_restarts: "{{ (omarchy_verify_state.results[1].content | b64decode).splitlines() }}"
+    snapshots_root: "{{ omarchy_verify_state.results[2].content | b64decode | from_json }}"
+    snapshots_home: "{{ omarchy_verify_state.results[3].content | b64decode | from_json }}"

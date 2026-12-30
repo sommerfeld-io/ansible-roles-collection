@@ -24,4 +24,16 @@ function incrementVersionsInYaml() {
   done
 }
 
+## Increment the version numbers of the Omarchy shell plugins in their manifest.json files.
+## The version inside the json files is expected to be in the format: `"version": "0.1.0"`.
+## The pattern needs the quotes around `version`, so `"schemaVersion"` is left alone.
+##
+## @arg $1 string The version that should be written to the files.
+function incrementVersionsInPluginManifests() {
+  for file in omarchy-plugins/files/*/manifest.json; do
+    sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" "$file"
+  done
+}
+
 incrementVersionsInYaml
+incrementVersionsInPluginManifests
