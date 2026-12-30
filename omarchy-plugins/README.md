@@ -39,9 +39,9 @@ The card's header icon and status tag are green ("ALL CLEAR") when nothing fires
 
 ### Claude Skill List (`sommerfeld-io.claude-skill-list`)
 
-The custom Claude skills of the user: every folder in `~/.claude/skills` with a `SKILL.md`. The bar shows the Claude logo alone, the tooltip the number of skills. On the bar, the plugin sits right after the Grafana plugin (`omarchy_plugins_bar_after`).
+The custom Claude skills of the user: every folder in `~/.claude/skills` with a `SKILL.md`, except the ones Omarchy ships (`omarchy` and `omarchy-*`). The bar shows the Claude logo alone, the tooltip the number of skills. On the bar, the plugin sits right after the Grafana plugin (`omarchy_plugins_bar_after`).
 
-The card is as wide as the screen and as tall as the skills need; it scrolls when they do not fit. It lists the skills with the name in yellow and the short description next to it: first the custom skills, then, below a horizontal rule, the ones Omarchy ships (`omarchy` and `omarchy-*`).
+The card takes 70% of the screen width (the `cardShare` property in `BarWidget.qml`) and is as tall as the skills need; it scrolls when they do not fit. It lists the skills with the name in yellow and the short description next to it.
 
 - The name is the folder name, which is also what you type to call the skill (`/<name>`).
 - The short description is the first sentence of the `description` in the front matter of `SKILL.md`. The rest usually tells Claude when to use the skill.

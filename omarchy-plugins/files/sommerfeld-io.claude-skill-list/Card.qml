@@ -12,10 +12,10 @@ Item {
   required property var widget
   implicitHeight: hero.implicitHeight + Style.space(12) + list.implicitHeight
 
-  // Both lists share one name column, as wide as the longest name.
+  // The name column is as wide as the longest name.
   readonly property real nameWidth: {
     let longest = 0
-    const skills = card.widget.customSkills.concat(card.widget.omarchySkills)
+    const skills = card.widget.skills
     for (let i = 0; i < skills.length; i++) longest = Math.max(longest, nameMetrics.advanceWidth(skills[i].name))
     return Math.min(Math.ceil(longest) + Style.space(28), card.width * 0.4)
   }
@@ -72,7 +72,7 @@ Item {
     width: parent.width
     title: "Claude skills"
     meta: card.widget.skillState === "ok"
-      ? card.widget.customSkills.length + " custom · " + card.widget.omarchySkills.length + " from Omarchy · ~/.claude/skills · checked "
+      ? card.widget.skills.length + " custom · ~/.claude/skills · checked "
         + new Date(card.widget.lastChecked).toLocaleTimeString(Qt.locale(Commons.I18n.formatLocale), "HH:mm:ss")
       : card.widget.skillState === "error" ? "Refresh failed"
       : "Checking…"
@@ -118,28 +118,12 @@ Item {
         spacing: Style.space(14)
 
         PanelSeparator { foreground: Commons.Color.popups.text }
-        PanelSectionHeader {
-          foreground: Commons.Color.popups.text
-          text: "CUSTOM · " + Commons.I18n.formatNumber(card.widget.customSkills.length)
-        }
         Label {
-          visible: card.widget.customSkills.length === 0
+          visible: card.widget.skills.length === 0
           text: "No custom skills"
           opacity: 0.6
         }
-        SkillList { model: card.widget.customSkills }
-
-        PanelSeparator { foreground: Commons.Color.popups.text }
-        PanelSectionHeader {
-          foreground: Commons.Color.popups.text
-          text: "OMARCHY · " + Commons.I18n.formatNumber(card.widget.omarchySkills.length)
-        }
-        Label {
-          visible: card.widget.omarchySkills.length === 0
-          text: "No Omarchy skills"
-          opacity: 0.6
-        }
-        SkillList { model: card.widget.omarchySkills }
+        SkillList { model: card.widget.skills }
       }
     }
   }

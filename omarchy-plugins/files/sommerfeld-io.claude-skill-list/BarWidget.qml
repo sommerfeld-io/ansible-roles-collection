@@ -5,10 +5,9 @@ import qs.Commons as Commons
 import qs.Ui
 
 // Bar widget: the custom Claude skills of the user, read from the SKILL.md files
-// in ~/.claude/skills. The bar shows the Claude logo; a left click opens a card as
-// wide as the screen with the name and short description of every skill, first the
-// user's own, then the ones Omarchy ships. A right click refreshes. Managed by
-// Ansible (role omarchy-plugins).
+// in ~/.claude/skills. The bar shows the Claude logo; a left click opens a wide card
+// with the name and short description of every skill. The skills Omarchy ships are
+// left out. A right click refreshes. Managed by Ansible (role omarchy-plugins).
 BarWidget {
   id: root
   moduleName: "sommerfeld-io.claude-skill-list"
@@ -16,12 +15,13 @@ BarWidget {
   implicitHeight: button.implicitHeight
 
   readonly property int maxItems: 200
+  // Share of the screen width the card takes.
+  readonly property real cardShare: 0.7
 
   // "unknown" until the first check ends, then "ok" or "error".
   property string skillState: "unknown"
   property string errorText: ""
-  property var customSkills: []
-  property var omarchySkills: []
+  property var skills: []
 
   property bool popupOpen: false
   property bool refreshPending: false
@@ -70,15 +70,14 @@ BarWidget {
       root.errorText = "The skills could not be read"
       return
     }
-    const skills = (Array.isArray(data) ? data : []).slice(0, root.maxItems).map(function(skill) {
+    root.skills = (Array.isArray(data) ? data : []).filter(function(skill) {
+      return !/^omarchy(-|$)/.test(String(skill && skill.name))
+    }).slice(0, root.maxItems).map(function(skill) {
       return {
         name: root.clip(skill && skill.name, 80),
         description: root.clip(root.firstSentence(root.description(skill && skill.text)), 600)
       }
     })
-    const fromOmarchy = function(skill) { return /^omarchy(-|$)/.test(skill.name) }
-    root.customSkills = skills.filter(function(skill) { return !fromOmarchy(skill) })
-    root.omarchySkills = skills.filter(fromOmarchy)
     root.skillState = "ok"
     root.errorText = ""
   }
@@ -136,7 +135,7 @@ BarWidget {
     }
     dimmed: root.skillState === "error"
     tooltipText: root.skillState === "error" ? "Claude skills: could not be read"
-      : root.skillState === "ok" ? "Claude skills: " + root.customSkills.length + " custom, " + root.omarchySkills.length + " from Omarchy"
+      : root.skillState === "ok" ? "Claude skills: " + root.skills.length + " custom"
       : "Claude skills"
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.RightButton) root.refresh()
@@ -150,8 +149,8 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    // As wide as the screen allows, and as tall as the skills need.
-    contentWidth: popup.fittedContentWidth(popup.availableCardWidth)
+    // As tall as the skills need.
+    contentWidth: popup.fittedContentWidth(popup.screenW * root.cardShare)
     contentHeight: popup.fittedContentHeight(card.implicitHeight)
 
     Card {
