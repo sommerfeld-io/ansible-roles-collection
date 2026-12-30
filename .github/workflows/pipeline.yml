@@ -13,6 +13,10 @@ on:
       - '.github/workflows/dev-environment.yml'
       - '.vscode/**'
       - '.gitkeep'
+      # Git submodules
+      - '.task'
+      - '.vscode'
+      - 'claude/files/skills'
   schedule:
     - cron: '0 1 * * 2'
 
