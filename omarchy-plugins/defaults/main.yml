@@ -6,7 +6,13 @@ omarchy_plugins_dir: "/home/{{ default_user }}/.config/omarchy/plugins"
 # the bar the first time it is enabled. After that the user's own placement wins.
 omarchy_plugins_ids:
   - sommerfeld-io.grafana-alerts
+  - sommerfeld-io.claude-skill-list
   - sommerfeld-io.github
   - sommerfeld-io.docker
   - sommerfeld-io.system
 omarchy_plugins_bar_section: right
+
+# Plugins that go right after another widget instead of to the start of the section. When
+# that widget is not on the bar, the plugin goes to its default section.
+omarchy_plugins_bar_after:
+  sommerfeld-io.claude-skill-list: sommerfeld-io.grafana-alerts

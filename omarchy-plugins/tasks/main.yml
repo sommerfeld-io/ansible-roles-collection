@@ -2,6 +2,9 @@
 - name: Omarchy Plugins  ----  Grafana Alerts
   ansible.builtin.import_tasks: grafana-alerts/main.yml
 
+- name: Omarchy Plugins  ----  Claude Skill List
+  ansible.builtin.import_tasks: claude-skill-list/main.yml
+
 - name: Omarchy Plugins  ----  GitHub
   ansible.builtin.import_tasks: github/main.yml
 

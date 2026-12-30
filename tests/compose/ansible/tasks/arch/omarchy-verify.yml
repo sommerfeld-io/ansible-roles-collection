@@ -11,6 +11,7 @@
     - themes/github-dark/colors.toml
     - themes/github-dark/shell.lock.toml
     - themes/github-dark/backgrounds/0-11.jpg
+    - plugins/sommerfeld-io.claude-skill-list/BarWidget.qml
     - plugins/sommerfeld-io.docker/BarWidget.qml
     - plugins/sommerfeld-io.github/BarWidget.qml
     - plugins/sommerfeld-io.grafana-alerts/BarWidget.qml
@@ -67,8 +68,9 @@
   ansible.builtin.assert:
     that:
       - omarchy_state.bar['omarchy.clock.format'] == 'dddd yyyy-MM-dd HH:mm'
-      - omarchy_state.enabled | length == 4
-      - omarchy_state.enabled.values() | unique | list == ['right']
+      - omarchy_state.enabled | length == 5
+      - omarchy_state.enabled['sommerfeld-io.claude-skill-list'] == 'after sommerfeld-io.grafana-alerts'
+      - omarchy_state.enabled.values() | select('equalto', 'right') | length == 4
       - omarchy_restarts == ['restart']
       - snapshots_root | length == 1
       - snapshots_home | length == 1

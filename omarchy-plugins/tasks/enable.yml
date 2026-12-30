@@ -57,10 +57,13 @@
           changed_when: false
 
         # Only a plugin that is not enabled yet is enabled (and placed on the bar), so
-        # a widget the user later moves or disables stays where the user put it.
+        # a widget the user later moves stays where the user put it. `omarchy bar put` places a
+        # widget next to another one, and falls back to its default section without that one.
         - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Enable plugin and put it on the bar
           ansible.builtin.command: >-
-            omarchy plugin enable {{ item }} --section {{ omarchy_plugins_bar_section }}
+            {{ 'omarchy bar put ' ~ item ~ ' --after ' ~ omarchy_plugins_bar_after[item]
+            if item in omarchy_plugins_bar_after
+            else 'omarchy plugin enable ' ~ item ~ ' --section ' ~ omarchy_plugins_bar_section }}
           changed_when: true
           loop: "{{ omarchy_plugins_ids }}"
           when: >-

@@ -118,7 +118,7 @@
     mode: u=rwx,g=rx,o=rx
     content: |
       #!/usr/bin/env python3
-      """Test stub: `omarchy bar get|set` and `omarchy plugin list|enable`."""
+      """Test stub: `omarchy bar get|set|put` and `omarchy plugin list|enable`."""
       import json, pathlib, sys
 
       home = pathlib.Path.home()
@@ -134,6 +134,11 @@
       elif command == ["bar", "set"]:
           widget, option, value = args
           state["bar"][widget + "." + option] = value
+      elif command == ["bar", "put"]:
+          plugin, flag, neighbor = args
+          assert flag == "--after" and neighbor in state["enabled"]
+          assert (home / ".config/omarchy/plugins" / plugin / "manifest.json").exists()
+          state["enabled"][plugin] = "after " + neighbor
       elif command == ["plugin", "list"] and args == ["--json"]:
           manifests = (home / ".config/omarchy/plugins").glob("*/manifest.json")
           ids = [json.loads(m.read_text())["id"] for m in manifests]

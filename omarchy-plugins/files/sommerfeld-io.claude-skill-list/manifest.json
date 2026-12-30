@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sommerfeld-io.claude-skill-list",
+  "name": "Claude skills",
+  "version": "1.21.0",
+  "author": "sommerfeld-io",
+  "description": "Custom Claude skills from ~/.claude/skills",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Claude skills",
+    "description": "Custom Claude skills from ~/.claude/skills",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

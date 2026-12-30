@@ -12,7 +12,7 @@ The `version` in each plugin's `manifest.json` follows the repository version. s
 
 ## Plugins
 
-All four plugins work the same way:
+The plugins work the same way (the Claude skill list differs in a few points, see its section):
 
 - The bar shows the plugin's icon. The number next to it is the most important count, always in the bar's text color like the icon. The icon is dimmed when the CLI is not logged in or a refresh failed, and the tooltip says which.
 - Left click opens a card with the details. Right click checks now. Otherwise they check on a timer: every 5 minutes (Grafana, GitHub), every minute (Docker), or every 3 seconds, 1.5 seconds while the card is open (System).
@@ -36,6 +36,17 @@ The card's header icon and status tag are green ("ALL CLEAR") when nothing fires
 | Log in     | `gcx login`                                                             |
 
 > **:bulb: NOTE:** `gcx config check` also fails when the Grafana stack cannot be reached, so the widget then shows "not logged in" as well.
+
+### Claude Skill List (`sommerfeld-io.claude-skill-list`)
+
+The custom Claude skills of the user: every folder in `~/.claude/skills` with a `SKILL.md`. The bar shows the Claude logo alone, the tooltip the number of skills. On the bar, the plugin sits right after the Grafana plugin (`omarchy_plugins_bar_after`).
+
+The card is as wide as the screen and as tall as the skills need; it scrolls when they do not fit. It lists the skills with the name in yellow and the short description next to it: first the custom skills, then, below a horizontal rule, the ones Omarchy ships (`omarchy` and `omarchy-*`).
+
+- The name is the folder name, which is also what you type to call the skill (`/<name>`).
+- The short description is the first sentence of the `description` in the front matter of `SKILL.md`. The rest usually tells Claude when to use the skill.
+- Skills in deeper folders are not listed, for example the ones Claude syncs from claude.ai to `~/.claude/skills/synced`. Neither are skills from plugins or repositories.
+- There is no timer. The files are read when the shell starts, when the card opens, and on a right click.
 
 ### GitHub (`sommerfeld-io.github`)
 
@@ -103,7 +114,7 @@ Copying a plugin folder only installs the plugin. The running shell has to enabl
 
 1. `omarchy-shell shell ping` checks that a shell is running. If none is (nobody is logged in to the desktop), the role prints a note and skips enabling; the next run with a session enables the plugins.
 2. `omarchy-shell shell rescanPlugins` makes the shell see newly copied plugin folders.
-3. `omarchy plugin enable <id> --section {{ omarchy_plugins_bar_section }}` runs only for a plugin that is not enabled yet, so a widget you move or disable later stays that way.
+3. `omarchy plugin enable <id> --section {{ omarchy_plugins_bar_section }}` runs only for a plugin that is not enabled yet, so a widget you move later stays where you put it. A plugin in `omarchy_plugins_bar_after` is enabled with `omarchy bar put <id> --after <widget>` instead.
 
 ### Updating plugins
 
@@ -119,11 +130,12 @@ omarchy-restart-shell
 
 ## Variables
 
-| Variable                      | Default                                            | Purpose                                                 |
-|-------------------------------|----------------------------------------------------|---------------------------------------------------------|
-| `omarchy_plugins_dir`         | `/home/{{ default_user }}/.config/omarchy/plugins` | Where the shell looks for user plugins                  |
-| `omarchy_plugins_ids`         | all four plugins                                   | Plugins to enable                                       |
-| `omarchy_plugins_bar_section` | `right`                                            | Bar section a plugin is put in when it is first enabled |
+| Variable                      | Default                                            | Purpose                                                   |
+|-------------------------------|----------------------------------------------------|-----------------------------------------------------------|
+| `omarchy_plugins_dir`         | `/home/{{ default_user }}/.config/omarchy/plugins` | Where the shell looks for user plugins                    |
+| `omarchy_plugins_ids`         | all five plugins                                   | Plugins to enable                                         |
+| `omarchy_plugins_bar_section` | `right`                                            | Bar section a plugin is put in when it is first enabled   |
+| `omarchy_plugins_bar_after`   | Claude skill list after Grafana                    | Plugins put right after another widget when first enabled |
 
 ## Useful commands
 
