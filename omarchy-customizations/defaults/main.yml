@@ -1,0 +1,6 @@
+---
+omarchy_customizations_github_theme_name: github-dark
+omarchy_customizations_default_browser: firefox.desktop
+omarchy_customizations_file_manager_show_hidden: true
+# Qt date format syntax (not strftime), see https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method
+omarchy_customizations_clock_format: dddd yyyy-MM-dd HH:mm

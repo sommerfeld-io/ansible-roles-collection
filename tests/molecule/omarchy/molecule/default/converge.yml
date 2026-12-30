@@ -1,0 +1,15 @@
+---
+- name: Converge
+  hosts: all
+  vars:
+    default_user: molecule
+  pre_tasks:
+    - name: Make the Arch container look like an Omarchy workstation
+      ansible.builtin.include_tasks: ../../../../compose/ansible/tasks/arch/omarchy-fixtures.yml
+      when: ansible_facts['os_family'] == "Archlinux"
+  # The Ubuntu containers check that the roles do nothing there.
+  roles:
+    - omarchy-snapshot
+    - omarchy-monitor-config
+    - omarchy-customizations
+    - omarchy-plugins

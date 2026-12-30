@@ -14,6 +14,7 @@ ls:
   .yml: kebab-case
   .yaml: kebab-case
   .toml: kebab-case
+  .lock.toml: kebab-case
   .feature: kebab-case
 
   .java: PascalCase
@@ -25,6 +26,8 @@ ls:
   .js: kebab-case
   .hbs: kebab-case
   .svg: kebab-case
+
+  .qml: PascalCase
 
   Dockerfile: PascalCase
   Vagrantfile: PascalCase
@@ -49,6 +52,9 @@ ignore:
   - target
 
   - .task
+
+  # submodule, a repo of its own with its own linters
+  - claude/files/skills
 
   # linter definitions etc.
   - .editorconfig

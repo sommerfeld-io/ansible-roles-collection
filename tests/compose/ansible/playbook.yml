@@ -97,6 +97,28 @@
     - name: Run Roles  ----  Root  ----  Apply gcx (system scope)
       ansible.builtin.include_role:
         name: ../../gcx
+    - name: Run Roles  ----  Root  ----  Make the Arch container look like an Omarchy workstation
+      ansible.builtin.include_tasks: tasks/arch/omarchy-fixtures.yml
+      when: ansible_facts['os_family'] == "Archlinux"
+    - name: Run Roles  ----  Root  ----  Apply omarchy-snapshot
+      ansible.builtin.include_role:
+        name: ../../omarchy-snapshot
+    - name: Run Roles  ----  Root  ----  Apply omarchy-monitor-config
+      ansible.builtin.include_role:
+        name: ../../omarchy-monitor-config
+    - name: Run Roles  ----  Root  ----  Apply omarchy-customizations
+      ansible.builtin.include_role:
+        name: ../../omarchy-customizations
+    - name: Run Roles  ----  Root  ----  Apply omarchy-plugins
+      ansible.builtin.include_role:
+        name: ../../omarchy-plugins
+
+    # Handlers normally run at the end of the play, but the check below needs their result.
+    - name: Run Roles  ----  Root  ----  Run handlers
+      ansible.builtin.meta: flush_handlers
+    - name: Run Roles  ----  Root  ----  Verify the omarchy roles
+      ansible.builtin.include_tasks: tasks/arch/omarchy-verify.yml
+      when: ansible_facts['os_family'] == "Archlinux"
 
 - name: Run roles against the System under Test (non-root)
   hosts: all

@@ -15,6 +15,7 @@ tasks:
     desc: Run every molecule scenario end-to-end
     cmds:
       - task: test:collection
+      - task: test:omarchy
 
   test:collection:
     desc: &molecule-desc Run the {{ .DIR }} role group scenario end-to-end
@@ -23,3 +24,10 @@ tasks:
     dir: &molecule-dir "{{ .DIR }}"
     cmds: &molecule-cmds
       - "{{ .MOLECULE_CMD }} test"
+
+  test:omarchy:
+    desc: *molecule-desc
+    vars:
+      DIR: omarchy
+    dir: *molecule-dir
+    cmds: *molecule-cmds

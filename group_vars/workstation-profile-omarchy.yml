@@ -10,6 +10,7 @@
 
 ## Roles to run for an Omarchy workstation, in suggested order.
 workstation_profile_omarchy_include_roles:
+  - omarchy-snapshot  # first, so the snapshot is taken before anything changes
   - hardening
   - bash
   - filesystem
@@ -31,6 +32,9 @@ workstation_profile_omarchy_include_roles:
   - ollama
   - claude
   - virtualization    # tasks_from: main installs VirtualBox (pacman) and Vagrant (yay)
+  - omarchy-monitor-config
+  - omarchy-customizations
+  - omarchy-plugins   # after github-cli, gcx and docker, whose CLIs the plugins use
 
 ## Roles intentionally left out of the default Omarchy profile.
 workstation_profile_omarchy_exclude_roles:

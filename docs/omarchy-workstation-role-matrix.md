@@ -29,6 +29,10 @@ Omarchy's default package set was read from [`basecamp/omarchy` `install/omarchy
 | `minikube` | Minikube | no (disabled) | no (disabled) | no | unknown | n/a | exclude (pre-existing tech debt, out of scope) |
 | `node` | Node.js | yes | yes | no | yes | yes | include |
 | `ollama` | Ollama | yes | yes | no | yes | yes | include |
+| `omarchy-customizations` | Theme, keybindings, Waybar, clock, file manager | n/a (Omarchy only) | yes (Omarchy only) | n/a | yes | yes | include |
+| `omarchy-monitor-config` | Hyprland monitor layout | n/a (Omarchy only) | yes (Omarchy only) | n/a | yes | yes | include |
+| `omarchy-plugins` | Omarchy shell plugins | n/a (Omarchy only) | yes (Omarchy only) | n/a | yes | yes | include |
+| `omarchy-snapshot` | btrfs snapshot (snapper) | n/a (Omarchy only) | yes (Omarchy only) | n/a | yes | yes | include |
 | `packages` (`main`) | Base CLI packages | yes | yes | partial overlap | yes | yes | include |
 | `packages` (`main`) | Neovim (replaces Vim) | yes | yes | **yes** | yes | yes | include (Vim is uninstalled, `vim` is an alias for `nvim`) |
 | `packages` (`desktop` - basics) | GNOME Tweaks, Dell monitor ctl | yes | partial | no | yes | partial | include (Tilix/rar/7z/Dell-monitor Arch pkgs still open TODO, pre-existing) |
