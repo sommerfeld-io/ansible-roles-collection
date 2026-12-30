@@ -15,11 +15,15 @@
   when: ansible_facts['os_family'] == "Archlinux"
   block:
 
+    # state: latest against Arch's rolling-release repos can genuinely report changed a second
+    # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+    # Molecule's idempotence check.
     - name: Packages Desktop  ----  Arch  ----  Dev Tools  ---- Install
       community.general.pacman:
         name: *packages
-        state: present
+        state: latest
         update_cache: true
+      tags: [molecule-idempotence-notest]
 
     # rpi-imager self-elevates to root via sudo (for raw block-device access)
     # and forces the Qt "xcb" platform plugin, so under Hyprland/Wayland it

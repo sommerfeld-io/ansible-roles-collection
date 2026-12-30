@@ -20,10 +20,14 @@
   when: ansible_facts['os_family'] == "Archlinux"
   block:
 
+    # state: latest against Arch's rolling-release repos can genuinely report changed a second
+    # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+    # Molecule's idempotence check.
     - name: Packages Main  ----  Arch  ----  Cloud tools  ----  Install doctl and OpenTofu
       community.general.pacman:
         name:
           - doctl
           - opentofu
-        state: present
+        state: latest
         update_cache: true
+      tags: [molecule-idempotence-notest]
