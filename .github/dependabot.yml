@@ -41,3 +41,12 @@ updates:
     directory: tests/compose
     schedule:
       interval: weekly
+
+  # The claude role copies these skills to the hosts. .task and .vscode are not listed, they are
+  # updated with `task cleanup:update`.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    allow:
+      - dependency-name: claude/files/skills
+    schedule:
+      interval: weekly
