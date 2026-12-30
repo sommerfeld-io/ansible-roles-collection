@@ -1,0 +1,36 @@
+---
+# Adds the skills from files/skills (one directory per skill) to ~/.claude/skills/.
+# files/skills is a git submodule (https://github.com/sommerfeld-io/skills). Only directories
+# with a SKILL.md are deployed, so the README.md and .git of that repo are left out.
+# Only paths that exist in these directories are written, everything else already in
+# ~/.claude/skills (other skills, symlinks, synced/) is neither changed nor removed.
+# Missing directories are created by the copy itself; existing directories, including
+# ~/.claude and ~/.claude/skills, keep their owner and permissions.
+- name: Claude  ----  Skills  ----  Find skills
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/skills"
+    patterns: SKILL.md
+    recurse: true
+    depth: 2
+  delegate_to: localhost
+  become: false
+  register: claude_skills
+
+- name: Claude  ----  Skills  ----  Fail without skills
+  ansible.builtin.fail:
+    msg: >-
+      No skills found in {{ role_path }}/files/skills. It is a git submodule,
+      run `git submodule update --init --recursive`.
+  when: claude_skills.matched == 0
+
+- name: Claude  ----  Skills  ----  Add skills
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/home/{{ default_user }}/.claude/skills/"
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: u=rw,g=r,o=r
+    directory_mode: u=rwx,g=rx,o=rx
+  loop: "{{ claude_skills.files | map(attribute='path') | map('dirname') | sort }}"
+  loop_control:
+    label: "{{ item | basename }}"
