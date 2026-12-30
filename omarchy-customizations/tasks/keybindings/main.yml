@@ -69,7 +69,6 @@
           hl.unbind("SUPER + SHIFT + A")
           hl.unbind("SUPER + SHIFT + ALT +A")
           hl.unbind("SUPER + SHIFT + B")
-          hl.unbind("SUPER + SHIFT + C")
           hl.unbind("SUPER + SHIFT + G")
           hl.unbind("SUPER + SHIFT + I")
           hl.unbind("SUPER + SHIFT + K")
@@ -86,7 +85,6 @@
           hl.unbind("SUPER + L")
           o.bind("SUPER + SHIFT + RETURN", "Firefox", { launch = "firefox" })
           o.bind("SUPER + SHIFT + B", "Bitwarden", { webapp = "https://vault.bitwarden.com", focus = true })
-          o.bind("SUPER + SHIFT + C", "Claude", { webapp = "https://claude.ai/new", focus = true })
           o.bind("SUPER + SHIFT + G", "Grafana", { webapp = "https://sommerfeldio.grafana.net/d/node-fleet/linux-node-fleet-overview", focus = true })
           o.bind("SUPER + SHIFT + I", "DigitalOcean", { webapp = "https://cloud.digitalocean.com", focus = true })
           o.bind("SUPER + SHIFT + M", "Google Mail", { webapp = "https://mail.google.com/mail/u/0/?hl=de&tab=wm#inbox", focus = true })
@@ -98,4 +96,35 @@
           o.bind("SUPER + SHIFT + X", "ChatGPT", { webapp = "https://chatgpt.com", focus = true })
           o.bind("SUPER + L", "Lock screen", "omarchy-system-lock")
           o.bind("SUPER + ALT + T", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+      when: omarchy_customizations_keybindings_bindings_file.stat.exists
+
+# SUPER+SHIFT+C opens Claude. It has its own ansible-managed block in bindings.lua (separate
+# marker) so its target can depend on whether the Claude desktop app is installed: if
+# /usr/bin/claude-desktop exists (installed by the claude role - official apt repo on Ubuntu,
+# AUR package claude-desktop on Arch), the binding launches the desktop app. Otherwise it falls
+# back to claude.ai as a web app, the same way the other web app bindings above work.
+#
+# The check happens at provisioning time, not on key press. The claude role must therefore run
+# before omarchy-customizations (it does in group_vars/workstation-profile-omarchy.yml). If the
+# desktop app is installed or removed later, re-run this role to update the binding.
+- name: Omarchy Customizations  ----  Keybindings  ----  Arch  ----  Claude (SUPER+SHIFT+C)
+  when: ansible_facts['os_family'] == "Archlinux"
+  block:
+
+    - name: Omarchy Customizations  ----  Keybindings  ----  Arch  ----  Claude (SUPER+SHIFT+C)  ----  Check for Claude desktop app
+      ansible.builtin.stat:
+        path: /usr/bin/claude-desktop
+      register: omarchy_customizations_keybindings_claude_desktop
+
+    - name: Omarchy Customizations  ----  Keybindings  ----  Arch  ----  Claude (SUPER+SHIFT+C)  ----  Bind SUPER+SHIFT+C
+      ansible.builtin.blockinfile:
+        dest: "/home/{{ default_user }}/.config/hypr/bindings.lua"
+        marker: "-- {mark} ANSIBLE MANAGED BLOCK - claude keybinding"
+        block: |
+          hl.unbind("SUPER + SHIFT + C")
+          {% if omarchy_customizations_keybindings_claude_desktop.stat.exists %}
+          o.bind("SUPER + SHIFT + C", "Claude", { launch = "claude-desktop" })
+          {% else %}
+          o.bind("SUPER + SHIFT + C", "Claude", { webapp = "https://claude.ai/new", focus = true })
+          {% endif %}
       when: omarchy_customizations_keybindings_bindings_file.stat.exists

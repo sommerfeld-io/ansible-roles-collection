@@ -1,7 +1,111 @@
 ---
-- name: Claude  ----  Download and execute the claude code setup script
-  ansible.builtin.shell:
-    cmd: "curl -fsSL https://claude.ai/install.sh | bash"
-  args:
-    executable: /bin/bash
-    # creates: "/home/{{ default_user }}/.local/bin/claude"
+- name: Claude  ----  Claude Code
+  block:
+
+    ## Passing `latest` to the setup script installs (or updates to) the newest release on
+    ## every run instead of only installing once.
+    - name: Claude  ----  Claude Code  ----  Download and execute the claude code setup script
+      ansible.builtin.shell:
+        cmd: "curl -fsSL https://claude.ai/install.sh | bash -s latest"
+      args:
+        executable: /bin/bash
+
+- name: Claude  ----  Desktop  ----  Ubuntu
+  when: ansible_facts['os_family'] == "Debian"
+  become: true
+  block:
+
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Ensure keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Download GPG key
+      ansible.builtin.get_url:
+        url: https://downloads.claude.ai/claude-desktop/key.asc
+        dest: /etc/apt/keyrings/claude-desktop-archive-keyring.asc
+        mode: '0644'
+
+    ## The claude-desktop package registers its own apt source at
+    ## /etc/apt/sources.list.d/claude-desktop.list (with its keyring under /usr/share/keyrings)
+    ## unless this opt-out exists. That source would duplicate the deb822 source managed below,
+    ## with a different Signed-By path, which makes `apt update` fail.
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Disable package-managed apt source
+      ansible.builtin.copy:
+        dest: /etc/default/claude-desktop
+        content: |
+          CLAUDE_DESKTOP_ADD_REPO="false"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Remove stale apt sources file
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/claude-desktop.list
+        state: absent
+
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Add apt repository
+      ansible.builtin.deb822_repository:
+        name: claude-desktop
+        types: [deb]
+        uris: https://downloads.claude.ai/claude-desktop/apt/stable
+        suites: [stable]
+        components: [main]
+        architectures: [amd64, arm64]
+        signed_by: /etc/apt/keyrings/claude-desktop-archive-keyring.asc
+        install_python_debian: true
+        state: present
+        mode: '0644'
+
+    - name: Claude  ----  Desktop  ----  Ubuntu  ----  Install
+      ansible.builtin.apt:
+        name: claude-desktop
+        state: latest
+        update_cache: true
+
+- name: Claude  ----  Desktop  ----  Arch
+  when: ansible_facts['os_family'] == "Archlinux"
+  become: true
+  block:
+
+    ## Anthropic ships no Arch package. The AUR package claude-desktop repackages the official
+    ## Linux build - install it via yay, which Omarchy ships by default. This is a deliberate
+    ## exception to this collection's usual no-AUR-helper policy (same as vscode and vagrant),
+    ## see docs/omarchy-workstation-role-matrix.md. AUR builds must not run as root, hence
+    ## become_user. Skipped in test/CI since yay is not available there.
+    ##
+    ## There is no "is it installed?" pre-check: yay runs on every play so the app is always
+    ## updated to the latest AUR version. `--needed` skips the build when it is already current.
+    - name: Claude  ----  Desktop  ----  Arch  ----  Install or update claude-desktop
+      when: not is_test | default(false)
+      block:
+
+        ## yay drops privileges for the AUR build itself, but internally shells out to its
+        ## own `sudo pacman -U ...` to install the finished package. That nested sudo call
+        ## is invisible to Ansible (no tty, no way to feed it a password), so it fails with
+        ## "sudo: timed out reading password" unless default_user already has passwordless
+        ## sudo for pacman. Grant that here, scoped to pacman only, and revoke it again in
+        ## `always` below - regardless of whether the install succeeds or fails.
+        - name: Claude  ----  Desktop  ----  Arch  ----  Grant temporary passwordless sudo for pacman
+          community.general.sudoers:
+            name: "{{ default_user }}-claude-desktop-pacman"
+            state: present
+            user: "{{ default_user }}"
+            commands: /usr/bin/pacman
+            nopassword: true
+
+        - name: Claude  ----  Desktop  ----  Arch  ----  Install
+          ansible.builtin.command:
+            cmd: yay -S --noconfirm --needed claude-desktop
+          become: true
+          become_user: "{{ default_user }}"
+          register: claude_desktop_yay
+          changed_when: "'is up to date -- skipping' not in claude_desktop_yay.stdout + claude_desktop_yay.stderr"
+
+      always:
+
+        - name: Claude  ----  Desktop  ----  Arch  ----  Revoke temporary passwordless sudo for pacman
+          community.general.sudoers:
+            name: "{{ default_user }}-claude-desktop-pacman"
+            state: absent

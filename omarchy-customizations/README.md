@@ -48,6 +48,8 @@ It also rebinds a handful of `SUPER+SHIFT+<key>` shortcuts (in an ansible-manage
 
 Each of these keys ships an Omarchy default binding, so the block unbinds it first before adding the new one. `{ webapp = "..." }` resolves to `omarchy-launch-webapp`, which opens the URL via the installed Chromium-family browser's `--app` mode (frameless) regardless of the Firefox default-browser change above - `omarchy-launch-webapp` falls back to `chromium.desktop` for non-Chromium browsers. `focus = true` makes repeat presses refocus the already-open window instead of opening a duplicate.
 
+`SUPER+SHIFT+C` opens Claude (replacing the Omarchy default) and has its own ansible-managed block in `~/.config/hypr/bindings.lua`. If the Claude desktop app is installed (`/usr/bin/claude-desktop`, see the `claude` role), the key launches it via `{ launch = "claude-desktop" }`. Otherwise it falls back to `https://claude.ai/new` as a web app, the same way as the bindings above. The check runs when the role is applied, not on key press. So the `claude` role must run before this one, and the role must be re-run after the desktop app is installed or removed later.
+
 Tasks for this customization live in `tasks/keybindings/`.
 
 ### Waybar Workspaces (`waybar`)

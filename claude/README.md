@@ -1,8 +1,20 @@
 # Role: claude
 
-Installs [Claude Code](https://code.claude.com/docs/en/overview) and deploys a set of custom [skills](https://code.claude.com/docs/en/skills) to the user's global Claude skills directory (`~/.claude/skills/`).
+Installs [Claude Code](https://code.claude.com/docs/en/overview) and the [Claude desktop app](https://code.claude.com/docs/en/desktop-linux), and deploys a set of custom [skills](https://code.claude.com/docs/en/skills) to the user's global Claude skills directory (`~/.claude/skills/`).
 
-The install step runs the official Claude Code setup script. Skills are copied from `files/skills/`, a git submodule of the [skills](https://github.com/sommerfeld-io/skills) repository (one directory per skill, each with a `SKILL.md`), and are available in any Claude Code session, either automatically when Claude decides a skill fits the request, or explicitly as `/skill-name`. Skills are only added: everything else in `~/.claude/skills/` (other skills, symlinks, `synced/`) is neither changed nor removed, and existing directories keep their owner and permissions.
+## Installation
+
+Every run installs or updates to the latest version. Nothing is only ensured to be present.
+
+- **Claude Code**: runs the official setup script with the `latest` channel (`curl -fsSL https://claude.ai/install.sh | bash -s latest`).
+- **Claude Desktop on Ubuntu/Debian**: installs `claude-desktop` from Anthropic's official apt repository (beta, needs Ubuntu 22.04+ or Debian 12+, amd64/arm64). The repository is managed as a deb822 source with its key in `/etc/apt/keyrings/`. `/etc/default/claude-desktop` sets `CLAUDE_DESKTOP_ADD_REPO="false"`, so the package does not register a second, conflicting apt source of its own.
+- **Claude Desktop on Arch**: Anthropic ships no Arch package. The role installs the AUR package `claude-desktop`, a repackaging of the official Linux build, via `yay` as `{{ default_user }}`. This is a deliberate AUR exception, the same as for `vscode` and `virtualization` (Vagrant). `yay -S --needed` runs on every play and only rebuilds when a newer version is available. Passwordless sudo for `pacman` is granted only for the duration of the install. Skipped when `is_test` is set, since `yay` is not available in the test containers.
+
+The `omarchy-customizations` role binds `SUPER+SHIFT+C` to the desktop app if it is installed.
+
+## Skills Deployment
+
+Skills are copied from `files/skills/`, a git submodule of the [skills](https://github.com/sommerfeld-io/skills) repository (one directory per skill, each with a `SKILL.md`), and are available in any Claude Code session, either automatically when Claude decides a skill fits the request, or explicitly as `/skill-name`. Skills are only added: everything else in `~/.claude/skills/` (other skills, symlinks, `synced/`) is neither changed nor removed, and existing directories keep their owner and permissions.
 
 The submodule must be checked out, otherwise the role fails. `task cleanup:update` pulls its latest changes. In a repository that uses this collection as a submodule itself, run `git submodule update --init --recursive --remote`.
 

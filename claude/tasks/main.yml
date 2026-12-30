@@ -1,5 +1,5 @@
 ---
-- name: Claude  ----  Install Claude Code
+- name: Claude  ----  Install Claude Code and Claude Desktop
   ansible.builtin.import_tasks: 10-install.yml
 
 - name: Claude  ----  Deploy skills

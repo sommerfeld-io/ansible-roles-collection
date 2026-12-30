@@ -24,6 +24,7 @@
   loop:
     - {file: mimeapps.list, text: 'text/html=firefox.desktop'}
     - {file: hypr/bindings.lua, text: 'o.bind("SUPER + L", "Lock screen", "omarchy-system-lock")'}
+    - {file: hypr/bindings.lua, text: 'o.bind("SUPER + SHIFT + C", "Claude", { webapp = "https://claude.ai/new", focus = true })'}
     - {file: hypr/monitors.lua, text: 'hl.monitor({ output = "eDP-1"'}
 
 - name: Omarchy Verify  ----  Check obsolete workspace pin was removed
