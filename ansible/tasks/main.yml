@@ -9,13 +9,17 @@
         update_cache: true
       when: ansible_facts['os_family'] == "Debian"
 
+    # state: latest against Arch's rolling-release repos can genuinely report changed a second
+    # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+    # Molecule's idempotence check.
     - name: Ansible Setup  ----  Arch  ----  Install ansible (OS-codename {{ ansible_facts['distribution_release'] }})
       community.general.pacman:
         name:
           - ansible
-        state: present
+        state: latest
         update_cache: true
       when: ansible_facts['os_family'] == "Archlinux"
+      tags: [molecule-idempotence-notest]
 
 - name: Ansible  ----  Verify installation
   ansible.builtin.command: ansible --version

@@ -2,15 +2,20 @@
 - name: Eza  ----  Install  ----  Install package (Debian)
   ansible.builtin.apt:
     name: eza
-    state: present
+    state: latest
     update_cache: true
     cache_valid_time: 3600
   become: true
   when: ansible_facts['os_family'] == "Debian"
 
+# state: latest against Arch's rolling-release repos can genuinely report changed a second
+# time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+# Molecule's idempotence check.
 - name: Eza  ----  Install  ----  Install package (Arch)
   community.general.pacman:
     name: eza
-    state: present
+    state: latest
+    update_cache: true
   become: true
   when: ansible_facts['os_family'] == "Archlinux"
+  tags: [molecule-idempotence-notest]

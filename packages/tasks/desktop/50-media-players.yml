@@ -86,6 +86,6 @@
       community.general.pacman:
         pkg:
           - spotify
-        state: present
+        state: latest
         update_cache: true
       when: not is_test | default(false)

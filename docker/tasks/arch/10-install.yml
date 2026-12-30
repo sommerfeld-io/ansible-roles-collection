@@ -1,16 +1,20 @@
 ---
+# state: latest against Arch's rolling-release repos can genuinely report changed a second
+# time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+# Molecule's idempotence check.
 - name: Docker  ----  Arch  ----  Install
   community.general.pacman:
     name:
       - docker
       - docker-buildx
-    state: present
+    state: latest
     update_cache: true
   retries: 5
   delay: 10
   register: docker_install
   until: docker_install is succeeded
   when: ansible_facts['os_family'] == "Archlinux"
+  tags: [molecule-idempotence-notest]
 
 - name: Docker  ----  Arch  ----  Enable containerd service
   ansible.builtin.systemd:

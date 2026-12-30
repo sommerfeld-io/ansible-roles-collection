@@ -26,8 +26,12 @@
         name: *uninstall-packages
         state: absent
 
+    # state: latest against Arch's rolling-release repos can genuinely report changed a second
+    # time if a newer build lands between two nearby runs - not a logic bug, so excluded from
+    # Molecule's idempotence check.
     - name: Packages  ----  Fastfetch  ----  Arch  ----  Install
       community.general.pacman:
         name: *install-packages
-        state: present
+        state: latest
         update_cache: true
+      tags: [molecule-idempotence-notest]
